@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Us - AuraLab</title>
+
+  <!-- CSS utama -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+
+  <!-- Tailwind + Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
+  />
+
+  <!-- Tailwind config (SAMA DENGAN HOME) -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "primary-color": "#c53211",
+            "secondary-gray": "#2e3830",
+            "light-bg": "#e6dbc9",
+          },
+          fontFamily: {
+            sans: ["Inter", "sans-serif"],
+            serif: ["Poppins", "serif"],
+          },
+        },
+      },
+    };
+  </script>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Poppins:wght@400;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+</head>
+
+<body class="perfume-decor-bg">
+
+<!-- =========================================================
+     NAVBAR
+========================================================== -->
+<nav class="navbar">
+  <div class="navbar-container">
+
+    <!-- LOGO -->
+    <!-- LOGO -->
+<div class="navbar-logo">
+  <svg class="auralab-mark" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="AuraLab mark">
+    <defs>
+      <linearGradient id="auraGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#d95997"/>
+        <stop offset="100%" stop-color="#96344b"/>
+      </linearGradient>
+    </defs>
+
+    <!-- main droplet/leaf -->
+    <path fill="url(#auraGrad)" d="M30 10c10 10 18 20 18 30 0 10-8 18-18 18S12 50 12 40c0-10 8-20 18-30Z"/>
+    <!-- small accent dot -->
+    <circle cx="50" cy="18" r="6" fill="url(#auraGrad)"/>
+  </svg>
+
+  <span class="logo-text">AuraLab</span>
+</div>
+
+    <!-- MENU LINKS -->
+    <ul class="navbar-links">
+      <li>
+        <a href="{{ url_for('pages_bp.home') }}"><i class="fas fa-th-large"></i> Home</a>
+      </li>
+      <li>
+        <a href="{{ url_for('pages_bp.trends_page') }}"><i class="fas fa-chart-line"></i> Trends</a>
+      </li>
+      <li>
+        <a href="{{ url_for('pages_bp.home') }}#catalog">
+          <i class="fas fa-box-open"></i> Katalog
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('pages_bp.about_page') }}">
+          <i class="fas fa-user-friends"></i> About Us
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('contact_bp.contact_page') }}"><i class="fas fa-headset"></i> Contact</a>
+      </li>
+      <li class="coming-soon">
+        <a href="#"><i class="fas fa-star"></i> Fitur Baru</a>
+        <span class="badge">Coming soon!</span>
+      </li>
+    </ul>
+
+    <!-- USER AREA -->
+    <div class="navbar-user">
+      {% if current_user.is_authenticated %}
+        <span class="navbar-username">
+          <i class="fas fa-user-circle"></i>
+          {{ current_user.full_name }}
+        </span>
+
+        <a href="{{ url_for('auth_bp.logout') }}" class="logout-btn">
+          Logout
+        </a>
+      {% else %}
+        <a href="{{ url_for('pages_bp.login_page') }}" class="log-in-btn">Log In</a>
+      {% endif %}
+
+      <!-- HAMBURGER -->
+      <button class="menu-toggle" id="hamburgerBtn">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+
+  </div>
+</nav>
+<div class="hamburger-dropdown" id="hamburgerMenu">
+
+  <a href="https://wa.me/NOMORWHATSAPPANDA" target="_blank">
+    Mulai Konsultasi <i class="fab fa-whatsapp"></i>
+  </a>
+
+  {% if current_user.is_authenticated %}
+    <a href="{{ url_for('orders_bp.order_history_page') }}" class="navbar-link font-bold">🧾Riwayat</a>
+    <a href="{{ url_for('orders_bp.my_orders_page') }}">🛒 My Orders</a>
+    <a href="{{ url_for('variants_bp.my_variants_page') }}">📦 My Variants</a>
+
+    {% if current_user.role == "ADMIN" %}
+      <a href="{{ url_for('admin_bp.admin_orders_page') }}">Admin Panel</a>
+
+    {% endif %}
+  {% endif %}
+
+</div>
+
+<!-- ================= ABOUT HERO ================= -->
+<section class="about-hero py-28 text-center">
+  <h1 class="text-5xl font-serif font-bold text-secondary-gray mb-4">
+    Tentang AuraLab
+  </h1>
+  <p class="max-w-2xl mx-auto text-secondary-gray/70 leading-relaxed">
+    AuraLab adalah perusahaan maklon parfum dan kosmetik premium
+    yang membantu brand lokal hingga global membangun produk
+    berkualitas tinggi — dari tahap ide, formulasi, produksi,
+    hingga siap dipasarkan secara legal dan profesional.
+  </p>
+</section>
+
+<!-- ================= IMAGE ROW ================= -->
+<section class="-mt-20 max-w-7xl mx-auto px-4">
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    {% for i in range(1,5) %}
+    <img
+      src="{{ url_for('static', filename='images/parfumduduk.jpg') }}"
+      class="rounded-xl shadow-lg object-cover h-44 w-full"
+      alt="Portofolio produk AuraLab"
+    />
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ================= ABOUT EDITORIAL ================= -->
+<section class="max-w-7xl mx-auto px-4 py-28 space-y-28">
+
+  <!-- ROW 1 -->
+  <div class="grid md:grid-cols-2 gap-20 items-center">
+    <div data-aos="fade-up">
+      <p class="uppercase tracking-[0.3em] text-xs text-gray-500 mb-4">
+        Be Clear & Precise
+      </p>
+      <h2 class="text-4xl md:text-5xl font-serif font-bold text-secondary-gray leading-tight mb-8">
+        Membangun produk bukan soal cepat,
+        tapi tentang ketepatan.
+      </h2>
+      <p class="text-gray-600 leading-relaxed text-lg">
+        AuraLab hadir sebagai mitra maklon yang memahami bahwa
+        sebuah parfum dan kosmetik premium lahir dari konsep yang jelas,
+        formulasi yang presisi, serta proses produksi yang terkontrol
+        dari awal hingga akhir.
+      </p>
+    </div>
+
+    <div data-aos="fade-left" class="flex justify-center md:justify-end">
+  <div class="w-full max-w-md lg:max-w-lg">
+    <img
+      src="{{ url_for('static', filename='images/buat di about1.jpg') }}"
+      alt="Produk parfum premium AuraLab"
+      class="w-full aspect-[4/3] max-h-[420px] rounded-3xl shadow-2xl object-cover"
+    />
+  </div>
+</div>
+
+  <!-- ROW 2 -->
+  <div data-aos="fade-right" class="order-2 md:order-1 flex justify-center md:justify-start">
+  <div class="w-full max-w-md lg:max-w-lg">
+    <img
+      src="{{ url_for('static', filename='images/buat di about2.jpg') }}"
+      alt="Eksplorasi aroma AuraLab"
+      class="w-full aspect-[4/3] max-h-[420px] rounded-3xl shadow-2xl object-cover"
+    />
+  </div>
+</div>
+
+    <div data-aos="fade-up" class="order-1 md:order-2">
+      <h3 class="text-3xl font-serif font-bold mb-6">
+        Kreativitas yang terarah.
+        Hasil yang berkelas.
+      </h3>
+      <p class="text-gray-600 leading-relaxed text-lg mb-8">
+        Kami menggabungkan riset tren, karakter aroma,
+        dan standar industri untuk membantu brand
+        menciptakan produk yang relevan,
+        memiliki identitas kuat, dan siap bersaing di pasar.
+      </p>
+
+      <p class="font-semibold text-secondary-gray italic">
+        “Simple in concept. Strong in impact.”
+      </p>
+    </div>
+  </div>
+
+</section>
+
+<!-- ================= STATS ================= -->
+<section class="about-extra__stats">
+  <div class="about-extra__inner">
+    <div class="stat">
+      <div class="stat__icon">👥</div>
+      <div class="stat__num">40+</div>
+      <div class="stat__label">Profesional Berpengalaman</div>
+    </div>
+    <div class="stat">
+      <div class="stat__icon">📌</div>
+      <div class="stat__num">200+</div>
+      <div class="stat__label">Proyek Terselesaikan</div>
+    </div>
+    <div class="stat">
+      <div class="stat__icon">🧠</div>
+      <div class="stat__num">68+</div>
+      <div class="stat__label">Anggota Tim</div>
+    </div>
+    <div class="stat">
+      <div class="stat__icon">⭐</div>
+      <div class="stat__num">99+</div>
+      <div class="stat__label">Klien Puas</div>
+    </div>
+  </div>
+</section>
+<!-- ================= PARTNERS ================= -->
+<section class="max-w-7xl mx-auto px-4 py-28 text-center">
+
+  <!-- Judul -->
+  <div class="mb-16">
+    <p class="uppercase tracking-[0.3em] text-xs text-primary-color mb-3">
+      Partners
+    </p>
+    <h2 class="text-3xl md:text-4xl font-serif font-bold text-secondary-gray mb-4">
+      Meet Our Partners & Clients
+    </h2>
+    <p class="text-gray-500 max-w-xl mx-auto">
+      Brand dan mitra yang telah mempercayakan proses
+      maklon parfum dan kosmetik mereka bersama AuraLab.
+    </p>
+  </div>
+
+  <!-- Logo Grid -->
+<!-- Logo Grid -->
+<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-10 items-center justify-items-center">
+
+  <!-- Item -->
+  <div class="h-20 w-44 flex items-center justify-center rounded-lg bg-white/60 p-4 backdrop-blur-sm">
+    <img
+      src="{{ url_for('static', filename='images/partners/partner1.png') }}"
+      alt="Louis Vuitton"
+      class="h-full w-full object-contain grayscale opacity-80 hover:grayscale-0 hover:opacity-100 transition"
+    />
+  </div>
+
+  <div class="h-20 w-44 flex items-center justify-center rounded-lg bg-white/60 p-4 backdrop-blur-sm">
+    <img
+      src="{{ url_for('static', filename='images/partners/partner2.png') }}"
+      alt="Swarovski"
+      class="h-full w-full object-contain grayscale opacity-80 hover:grayscale-0 hover:opacity-100 transition"
+    />
+  </div>
+
+  <div class="h-20 w-44 flex items-center justify-center rounded-lg bg-white/60 p-4 backdrop-blur-sm">
+    <img
+      src="{{ url_for('static', filename='images/partners/partner3.png') }}"
+      alt="Jimmy Choo"
+      class="h-full w-full object-contain grayscale opacity-80 hover:grayscale-0 hover:opacity-100 transition"
+    />
+  </div>
+
+  <div class="h-20 w-44 flex items-center justify-center rounded-lg bg-white/60 p-4 backdrop-blur-sm">
+    <img
+      src="{{ url_for('static', filename='images/partners/partner4.png') }}"
+      alt="Tiffany & Co."
+      class="h-full w-full object-contain grayscale opacity-80 hover:grayscale-0 hover:opacity-100 transition"
+    />
+  </div>
+
+  <div class="h-20 w-44 flex items-center justify-center rounded-lg bg-white/60 p-4 backdrop-blur-sm">
+    <img
+      src="{{ url_for('static', filename='images/partners/partner5.png') }}"
+      alt="Dolce & Gabbana"
+      class="h-full w-full object-contain grayscale opacity-80 hover:grayscale-0 hover:opacity-100 transition"
+    />
+  </div>
+
+</div>
+
+</section>
+
+
+<!-- ================= REVIEWS ================= -->
+<div class="about-extra__trusted-wrap">
+  <div class="about-extra__inner">
+
+    <p class="mini-title center">OUR SUCCESS</p>
+    <h3 class="center">Trusted By Global Client’s</h3>
+
+    <!-- LAYOUT KIRI & KANAN -->
+    <div class="review-layout">
+
+      <!-- ===== KIRI: HASIL REVIEW ===== -->
+      <div class="review-left">
+        <div class="trusted-grid">
+          {% for rv in reviews %}
+          <div class="trusted-card small">
+            <p class="trusted-text">“{{ rv.message }}”</p>
+
+            <div class="trusted-footer">
+              <div class="avatar"></div>
+              <div class="meta">
+                <div class="name">{{ rv.name }}</div>
+                <div class="role">{{ rv.role or "Customer" }}</div>
+              </div>
+              <div class="stars small">
+                {% for i in range(1,6) %}
+                  {% if i <= rv.rating %}★{% else %}☆{% endif %}
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+          {% else %}
+          <p class="text-center text-gray-500">Belum ada review.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- ===== KANAN: FORM RATING ===== -->
+      <div class="review-right">
+        <div class="review-form small">
+          <h4>Beri Rating untuk AuraLab</h4>
+
+          <input id="rvName" placeholder="Nama *">
+          <input id="rvRole" placeholder="Role (opsional)">
+          <textarea id="rvMessage" placeholder="Tulis pengalaman *"></textarea>
+
+          <div id="ratingStars" class="rating-small"></div>
+
+          <button onclick="submitReview()">Kirim Rating</button>
+          <p id="rvAlert"></p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+
+<!-- ================= FOOTER (COPY DARI INDEX) ================= -->
+    <!-- =========================================================
+         FOOTER (tetap)
+    ========================================================== -->
+    <footer class="main-footer">
+      <div class="footer-top-bar">
+        <div class="subscribe-section">
+          <div class="subscribe-text">
+            <h3>Subscribe</h3>
+            <p>
+              Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat. Ut wisi enim ad minim
+            </p>
+          </div>
+
+          <div class="subscribe-form">
+            <form action="YOUR_SUBSCRIPTION_PROCESSING_URL" method="POST">
+              <input type="email" name="email" placeholder="Write Email" required />
+              <button type="submit" aria-label="Subscribe">▶</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-middle-section">
+        <div class="footer-col brand-info">
+          <h2>BRAND NAME</h2>
+          <p class="slogan">Enter Your Slogan Here</p>
+          <hr class="brand-line" />
+          <p class="brand-description">
+            Consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet
+          </p>
+
+          <div class="social-links">
+            <a href="#" target="_blank" aria-label="Facebook" class="social-icon facebook">F</a>
+            <a href="#" target="_blank" aria-label="Twitter" class="social-icon twitter">T</a>
+            <a href="#" target="_blank" aria-label="LinkedIn" class="social-icon linkedin">L</a>
+            <a href="#" target="_blank" aria-label="WhatsApp" class="social-icon whatsapp">W</a>
+          </div>
+        </div>
+
+        <div class="footer-col-group">
+          <div class="footer-col link-list">
+            <h4>About</h4>
+            <ul>
+              <li><a href="#">Planning</a></li>
+              <li><a href="#">Research</a></li>
+              <li><a href="#">Consulting</a></li>
+              <li><a href="#">Analysis</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col link-list">
+            <h4>Menu</h4>
+            <ul>
+              <li><a href="#">About</a></li>
+              <li><a href="#">Blog</a></li>
+              <li><a href="#">Service</a></li>
+              <li><a href="#">Contact</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col link-list">
+            <h4>Services</h4>
+            <ul>
+              <li><a href="#">Logo</a></li>
+              <li><a href="#">Web Design</a></li>
+              <li><a href="#">Branding</a></li>
+              <li><a href="#">Marketing</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col contact-info">
+            <h4>Contact</h4>
+            <p>Call:</p>
+            <p>
+              <a href="https://wa.me/012345678900" target="_blank">+0123 456 789 00</a>
+            </p>
+            <p>Email:</p>
+            <p>
+              <a href="mailto:user@example.com">user@example.com</a>
+            </p>
+          </div>
+        </div>
+
+        <div class="footer-col map-placeholder">
+          <a
+            href="https://share.google/zRDSwIn6ChL32Jmlh"
+            target="_blank"
+            aria-label="Lihat lokasi kami di Google Maps"
+            class="map-link-wrapper"
+          >
+            <img
+              src="{{ url_for('static', filename='images/gambar maps.png') }}"
+              alt="Peta lokasi perusahaan"
+              style="width: 100%; height: 100%; object-fit: cover; display: block"
+            />
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-bottom-bar">
+        <div class="footer-bottom-links">
+          <a href="#">Privacy Policy</a>
+          <span class="separator">|</span>
+          <a href="#">Our History</a>
+          <span class="separator">|</span>
+          <a href="#">What We Do</a>
+        </div>
+        <p class="copyright">
+          © 2025 Example Text. All images are for demo purposes only.
+        </p>
+      </div>
+    </footer>
+    <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script>
+  AOS.init({
+    duration: 900,
+    once: true,
+    easing: "ease-out-cubic"
+  });
+  
+</script>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

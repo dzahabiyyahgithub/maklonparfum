@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout | AuraLab</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Tailwind + Icon libs -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
+    />
+</head>
+
+<body class="perfume-decor-bg">
+
+<!-- =========================================================
+     NAVBAR
+========================================================== -->
+<nav class="navbar">
+  <div class="navbar-container">
+
+    <!-- LOGO -->
+    <!-- LOGO -->
+<div class="navbar-logo">
+  <svg class="auralab-mark" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="AuraLab mark">
+    <defs>
+      <linearGradient id="auraGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#d95997"/>
+        <stop offset="100%" stop-color="#96344b"/>
+      </linearGradient>
+    </defs>
+
+    <!-- main droplet/leaf -->
+    <path fill="url(#auraGrad)" d="M30 10c10 10 18 20 18 30 0 10-8 18-18 18S12 50 12 40c0-10 8-20 18-30Z"/>
+    <!-- small accent dot -->
+    <circle cx="50" cy="18" r="6" fill="url(#auraGrad)"/>
+  </svg>
+
+  <span class="logo-text">AuraLab</span>
+</div>
+
+    <!-- MENU LINKS -->
+    <ul class="navbar-links">
+      <li>
+        <a href="{{ url_for('pages_bp.home') }}"><i class="fas fa-th-large"></i> Home</a>
+      </li>
+      <li>
+        <a href="{{ url_for('pages_bp.trends_page') }}"><i class="fas fa-chart-line"></i> Trends</a>
+      </li>
+      <li>
+        <a href="{{ url_for('pages_bp.home') }}#catalog">
+          <i class="fas fa-box-open"></i> Katalog
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('pages_bp.about_page') }}">
+          <i class="fas fa-user-friends"></i> About Us
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('contact_bp.contact_page') }}"><i class="fas fa-headset"></i> Contact</a>
+      </li>
+      <li class="coming-soon">
+        <a href="#"><i class="fas fa-star"></i> Fitur Baru</a>
+        <span class="badge">Coming soon!</span>
+      </li>
+    </ul>
+
+    <!-- USER AREA -->
+    <div class="navbar-user">
+      {% if current_user.is_authenticated %}
+        <span class="navbar-username">
+          <i class="fas fa-user-circle"></i>
+          {{ current_user.full_name }}
+        </span>
+
+        <a href="{{ url_for('auth_bp.logout') }}" class="logout-btn">
+          Logout
+        </a>
+      {% else %}
+        <a href="{{ url_for('pages_bp.login_page') }}" class="log-in-btn">Log In</a>
+      {% endif %}
+
+      <!-- HAMBURGER -->
+      <button class="menu-toggle" id="hamburgerBtn">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+
+  </div>
+</nav>
+
+<!-- =========================================================
+     HAMBURGER DROPDOWN
+========================================================== -->
+<div class="hamburger-dropdown" id="hamburgerMenu">
+
+  <a href="https://wa.me/NOMORWHATSAPPANDA" target="_blank">
+    Mulai Konsultasi <i class="fab fa-whatsapp"></i>
+  </a>
+
+  {% if current_user.is_authenticated %}
+    <a href="{{ url_for('orders_bp.order_history_page') }}" class="navbar-link font-bold">🧾Riwayat</a>
+    <a href="{{ url_for('orders_bp.my_orders_page') }}">🛒 My Orders</a>
+    <a href="{{ url_for('variants_bp.my_variants_page') }}">📦 My Variants</a>
+
+    {% if current_user.role == "ADMIN" %}
+      <a href="{{ url_for('admin_bp.admin_orders_page') }}">Admin Panel</a>
+    {% endif %}
+  {% endif %}
+
+</div>
+
+  <!-- ✅ CHECKOUT WRAP -->
+  <div class="checkout-wrap">
+    <h1 class="checkout-title">Checkout</h1>
+
+    <div class="checkout-grid">
+
+      <!-- ✅ LEFT FORM -->
+      <div class="checkout-form">
+
+        <div class="co-row">
+          <input class="co-input" id="first_name" placeholder="First Name">
+          <input class="co-input" id="last_name" placeholder="Last Name">
+        </div>
+
+        <div class="co-row">
+          <input class="co-input" id="company" placeholder="Company Name (optional)">
+          <input class="co-input" id="email" placeholder="E-mail Address">
+        </div>
+
+        <div class="co-row">
+          <input class="co-input" id="phone" placeholder="Phone">
+        </div>
+
+        <h3 class="co-subtitle">Delivery Details</h3>
+
+        <div class="co-row">
+          <input class="co-input" id="country" placeholder="Country">
+          <input class="co-input" id="state" placeholder="State / County">
+        </div>
+
+        <div class="co-row">
+          <input class="co-input" id="city" placeholder="Town / City">
+          <input class="co-input" id="address" placeholder="Address">
+        </div>
+        <div class="co-row">
+        <select class="co-input" id="courier">
+            <option value="JNT">J&T Express</option>
+            <option value="JNE">JNE Regular</option>
+            <option value="SICEPAT">SiCepat</option>
+        </select>
+
+        <select class="co-input" id="service">
+            <option value="REG">Regular (2-4 days)</option>
+            <option value="YES">Express (1-2 days)</option>
+        </select>
+        </div>
+        <div class="co-row">
+          <input class="co-input" id="zip" placeholder="Postcode / ZIP">
+        </div>
+
+        <div class="co-notes">
+          <textarea class="co-textarea" id="notes" placeholder="Order notes..."></textarea>
+        </div>
+      </div>
+
+      <!-- ✅ RIGHT ORDER SUMMARY -->
+      <div class="checkout-summary">
+
+        <h2 class="summary-title">Your Order</h2>
+
+        <div class="summary-table">
+          <div class="summary-head">
+            <span>Product</span>
+            <span>Total</span>
+          </div>
+
+          {% set subtotal = 0 %}
+          {% for v in cart_items %}
+            {% set qty = (v.data.qty or 1)|int %}
+            {% set price = (v.data.price or 0)|float %}
+            {% set item_total = qty * price %}
+            {% set subtotal = subtotal + item_total %}
+
+            <div class="summary-item">
+              <div class="sum-left">
+                <b>
+                  {{ v.data.name or v.data.title or v.data.variant or "Trends Variant" }}
+                </b>
+
+                <div class="sum-small">
+                  {{ v.data.brand or v.data.category or "Trends" }} × {{ qty }}
+                </div>
+              </div>
+              <div class="sum-right">
+                SAR {{ "%.2f"|format(item_total) }}
+              </div>
+            </div>
+
+          {% endfor %}
+            <div class="summary-footer">
+
+            <div class="sum-line">
+                <span>Subtotal</span>
+                <span>SAR <span id="subtotal">{{ "%.2f"|format(subtotal) }}</span></span>
+            </div>
+
+            <!-- ✅ Shipping line -->
+            <div class="sum-line">
+                <span>Shipping</span>
+                <span>SAR <span id="shipping">0.00</span></span>
+            </div>
+
+            <div class="sum-line total">
+                <span>Total</span>
+                <span>SAR <span id="grandTotal">{{ "%.2f"|format(subtotal) }}</span></span>
+            </div>
+
+            </div>
+        </div>
+
+        <!-- PAYMENT -->
+        <div class="payment-box">
+          <label class="pay-option">
+            <input type="radio" name="pay" value="TRANSFER" checked>
+            Bank Transfer
+          </label>
+          <label class="pay-option">
+            <input type="radio" name="pay" value="COD">
+            Cash on Delivery
+          </label>
+
+          <label class="terms">
+            <input type="checkbox" id="terms">
+            I’ve read and accept the terms & conditions
+          </label>
+        </div>
+
+        <button class="btn-place-order" onclick="placeOrder()">Place Order</button>
+
+      </div>
+
+    </div>
+  </div>
+<!-- ✅ PAYMENT POPUP MODAL -->
+<div class="pay-overlay" id="payOverlay" style="display:none;"></div>
+
+<div class="pay-modal" id="payModal" style="display:none;">
+  <div class="pay-header">
+    <h2>Payment</h2>
+    <button class="pay-close" onclick="closePaymentModal()">✕</button>
+  </div>
+
+  <!-- ✅ Order Summary -->
+  <div class="pay-section">
+    <h3>Order Summary</h3>
+    <div id="payOrderSummary"></div>
+  </div>
+
+   <!-- ✅ Payment Options -->
+  <div class="pay-section">
+    <h3>Choose Payment Method</h3>
+
+    <div class="pay-methods">
+      <button class="pay-btn" onclick="showPayMethod('qris')">📱 QRIS</button>
+      <button class="pay-btn" onclick="showPayMethod('transfer')">🏦 Transfer</button>
+      <button class="pay-btn" onclick="showPayMethod('cod')">🚚 COD</button>
+    </div>
+
+    <!-- ✅ QRIS -->
+    <div class="pay-box" id="payQris" style="display:none;">
+      <p><b>Scan QR untuk bayar:</b></p>
+      <img src="{{ url_for('static', filename='img/qris_dummy.png') }}" alt="QRIS" style="width:200px;">
+
+      <hr style="margin:10px 0;">
+
+      <p><b>Upload bukti pembayaran QRIS:</b></p>
+      <input type="file" id="qrisProofFile" accept="image/*,application/pdf">
+      <button class="btn-place-order" onclick="uploadQRISProof()">📤 Upload Bukti QRIS</button>
+    </div>
+
+    <!-- ✅ Transfer -->
+    <div class="pay-box" id="payTransfer" style="display:none;">
+      <p><b>Transfer ke rekening:</b></p>
+      <p>Bank: <b>BCA</b></p>
+      <p>No Rek: <b>1234567890</b></p>
+      <p>Nama: <b>AuraLab Official</b></p>
+
+      <hr style="margin:10px 0;">
+
+      <p><b>Upload bukti transfer:</b></p>
+      <input type="file" id="proofFile" accept="image/*,application/pdf">
+      <button class="btn-place-order" onclick="uploadProof()">📤 Upload Proof</button>
+    </div>
+
+    <!-- ✅ COD -->
+    <div class="pay-box" id="payCod" style="display:none;">
+      <p>✅ Kamu memilih COD (bayar di tempat).</p>
+      <p>Kurir akan menghubungi kamu sebelum pengiriman.</p>
+      <button class="btn-place-order" onclick="confirmCOD()">✅ Confirm COD</button>
+    </div>
+  </div>
+
+
+</div>
+
+  <!-- ✅ MODE BUY NOW / CART -->
+  <script>
+    const MODE = "{{ mode|default('cart') }}";
+    const PRODUCT_ID = "{{ request.args.get('product_id','') }}";
+    const QTY = "{{ request.args.get('qty','1') }}";
+  </script>
+    <script>
+function getShippingRate(city, courier, service) {
+  city = (city || "").toLowerCase();
+
+  // ✅ Base rate per kota (contoh)
+  let base = 35;
+
+  if (city.includes("jakarta")) base = 20;
+  else if (city.includes("bandung")) base = 25;
+  else if (city.includes("surabaya")) base = 30;
+  else if (city.includes("medan")) base = 40;
+  else if (city.includes("bali") || city.includes("denpasar")) base = 45;
+
+  // ✅ tambahan berdasarkan courier
+  if (courier === "JNE") base += 5;
+  if (courier === "SICEPAT") base += 3;
+  if (courier === "JNT") base += 0;
+
+  // ✅ Express service tambah biaya
+  if (service === "YES") base += 15;
+
+  return base;
+}
+
+function updateGrandTotal() {
+  const subtotal = parseFloat(document.getElementById("subtotal").innerText || "0");
+  const shipping = parseFloat(document.getElementById("shipping").innerText || "0");
+  document.getElementById("grandTotal").innerText = (subtotal + shipping).toFixed(2);
+}
+
+function updateShipping() {
+  const city = document.getElementById("city").value;
+  const courier = document.getElementById("courier").value;
+  const service = document.getElementById("service").value;
+
+  const ship = getShippingRate(city, courier, service);
+
+  document.getElementById("shipping").innerText = ship.toFixed(2);
+
+  updateGrandTotal();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const cityInput = document.getElementById("city");
+  const courierSelect = document.getElementById("courier");
+  const serviceSelect = document.getElementById("service");
+
+  if (cityInput) cityInput.addEventListener("input", updateShipping);
+  if (courierSelect) courierSelect.addEventListener("change", updateShipping);
+  if (serviceSelect) serviceSelect.addEventListener("change", updateShipping);
+
+  // ✅ init pertama kali
+  updateShipping();
+});
+</script>
+
+<script>
+  async function placeOrder() {
+
+    // ✅ validasi Terms
+    if (!document.getElementById("terms").checked) {
+      alert("⚠️ Kamu harus menyetujui Terms & Conditions!");
+      return;
+    }
+
+    // ✅ ambil mode & ids dari URL checkout
+    const params = new URLSearchParams(window.location.search);
+    const urlMode = params.get("mode") || "cart";
+    const ids = params.get("ids") || "";
+
+    // ✅ validasi BuyNow wajib product_id
+    if (urlMode === "buynow" && !PRODUCT_ID) {
+      alert("❌ Product tidak valid untuk Buy Now!");
+      return;
+    }
+
+    // ✅ payload checkout
+    const payload = {
+      courier: document.getElementById("courier").value,
+      service: document.getElementById("service").value,
+      subtotal: parseFloat(document.getElementById("subtotal").innerText || "0"),
+      shipping_cost: parseFloat(document.getElementById("shipping").innerText || "0"),
+      grand_total: parseFloat(document.getElementById("grandTotal").innerText || "0"),
+
+      // ✅ gunakan mode dari URL (cart / buynow / variants)
+      mode: urlMode,
+
+      // ✅ penting untuk backend buy now
+      product_id: PRODUCT_ID,
+      qty: QTY,
+
+      first_name: document.getElementById("first_name").value,
+      last_name: document.getElementById("last_name").value,
+      company: document.getElementById("company").value,
+      email: document.getElementById("email").value,
+      phone: document.getElementById("phone").value,
+
+      country: document.getElementById("country").value,
+      state: document.getElementById("state").value,
+      city: document.getElementById("city").value,
+      address: document.getElementById("address").value,
+      zip: document.getElementById("zip").value,
+
+      notes: document.getElementById("notes").value,
+      payment_method: document.querySelector("input[name='pay']:checked").value
+    };
+
+    // ✅ kalau mode variants → kirim ids
+    if (urlMode === "variants") {
+      payload.ids = ids; // contoh "1,2,3"
+    }
+    // ✅ kalau mode trends_variant → kirim variant_id
+    if (urlMode === "trends_variant") {
+      payload.variant_id = params.get("id") || ""; // ambil dari URL ?id=123
+    }
+
+
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(payload)
+      });
+
+      const data = await res.json();
+
+      if (data.ok) {
+        openPaymentModal(data.order_id);
+      } else {
+        alert("❌ Gagal: " + (data.message || "Unknown error"));
+      }
+    } catch(err) {
+      console.error(err);
+      alert("❌ Error server");
+    }
+  }
+</script>
+<script>
+let CURRENT_ORDER_ID = null;
+
+async function openPaymentModal(orderId) {
+  CURRENT_ORDER_ID = orderId;
+
+  // tampilkan modal dulu
+  document.getElementById("payOverlay").style.display = "block";
+  document.getElementById("payModal").style.display = "block";
+
+  // loading text
+  document.getElementById("payOrderSummary").innerHTML = "Loading order...";
+
+  try {
+    const res = await fetch(`/api/order/${orderId}`);
+    const data = await res.json();
+
+    if (!data.ok) {
+      document.getElementById("payOrderSummary").innerHTML = "❌ Gagal load order!";
+      return;
+    }
+
+    const order = data.order;
+
+    let html = `<p><b>Order ID:</b> #${order.id}</p>`;
+
+    // list items
+    html += `<div style="margin-top:10px;">`;
+    order.items.forEach(it => {
+      html += `
+        <div style="display:flex;justify-content:space-between;margin:6px 0;">
+          <div>
+            <b>${it.name}</b><br>
+            <small>${it.brand} × ${it.qty}</small>
+          </div>
+          <div>SAR ${(parseFloat(it.price) * parseInt(it.qty)).toFixed(2)}</div>
+        </div>
+      `;
+    });
+    html += `</div>`;
+
+    // totals
+    html += `<hr style="margin:10px 0;">`;
+    html += `
+      <div style="display:flex;justify-content:space-between;">
+        <span>Subtotal</span><span>SAR ${parseFloat(order.subtotal).toFixed(2)}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;">
+        <span>Shipping</span><span>SAR ${parseFloat(order.shipping_cost).toFixed(2)}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-weight:bold;">
+        <span>Total</span><span>SAR ${parseFloat(order.grand_total).toFixed(2)}</span>
+      </div>
+    `;
+
+    document.getElementById("payOrderSummary").innerHTML = html;
+
+    showPayMethod("qris");
+
+  } catch (err) {
+    console.error(err);
+    document.getElementById("payOrderSummary").innerHTML = "❌ Error koneksi server";
+  }
+}
+
+
+function closePaymentModal() {
+  document.getElementById("payOverlay").style.display = "none";
+  document.getElementById("payModal").style.display = "none";
+  CURRENT_ORDER_ID = null;
+}
+
+function showPayMethod(method) {
+  document.getElementById("payQris").style.display = "none";
+  document.getElementById("payTransfer").style.display = "none";
+  document.getElementById("payCod").style.display = "none";
+
+  if (method === "qris") document.getElementById("payQris").style.display = "block";
+  if (method === "transfer") document.getElementById("payTransfer").style.display = "block";
+  if (method === "cod") document.getElementById("payCod").style.display = "block";
+}
+
+// ✅ Upload proof Transfer
+async function uploadProof() {
+  const fileInput = document.getElementById("proofFile");
+  if (!fileInput.files.length) {
+    alert("⚠️ Pilih bukti transfer dulu!");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("file", fileInput.files[0]);
+  formData.append("method", "TRANSFER"); // ✅ tambahan
+
+  const res = await fetch(`/api/upload-proof/${CURRENT_ORDER_ID}`, {
+    method: "POST",
+    body: formData
+  });
+
+  const data = await res.json();
+  if (data.ok) {
+    alert("✅ Bukti transfer berhasil dikirim!");
+    closePaymentModal();
+    window.location.href = "/my-orders";
+  } else {
+    alert("❌ Upload gagal: " + (data.message || "unknown error"));
+  }
+}
+
+// ✅ Upload proof QRIS
+async function uploadQRISProof() {
+  const fileInput = document.getElementById("qrisProofFile");
+
+  if (!fileInput.files.length) {
+    alert("⚠️ Pilih bukti QRIS dulu!");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("file", fileInput.files[0]);
+  formData.append("method", "QRIS"); // ✅ tambahan
+
+  const res = await fetch(`/api/upload-proof/${CURRENT_ORDER_ID}`, {
+    method: "POST",
+    body: formData
+  });
+
+  const data = await res.json();
+
+  if (data.ok) {
+    alert("✅ Bukti QRIS berhasil dikirim!");
+    closePaymentModal();
+    window.location.href = "/my-orders";
+  } else {
+    alert("❌ Upload gagal: " + (data.message || "unknown error"));
+  }
+}
+
+// ✅ Confirm COD
+async function confirmCOD() {
+  const res = await fetch(`/api/confirm-cod/${CURRENT_ORDER_ID}`, { method:"POST" });
+  const data = await res.json();
+  if (data.ok) {
+    alert("✅ COD dikonfirmasi!");
+    closePaymentModal();
+    window.location.href = "/my-orders";
+  } else {
+    alert("❌ Gagal: " + data.message);
+  }
+}
+
+</script>
+
+</body>
+</html>

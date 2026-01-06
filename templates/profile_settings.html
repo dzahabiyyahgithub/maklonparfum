@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Profile Settings</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<h2>Profile Settings</h2>
+
+<!-- ✅ Flash message jika ada -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, msg in messages %}
+    <div class="alert {{ category }}">{{ msg }}</div>
+  {% endfor %}
+{% endwith %}
+
+<div style="display:flex; gap:20px; align-items:center;">
+  <img
+    src="{% if current_user.profile_image %}
+          {{ url_for('static', filename=current_user.profile_image) }}
+         {% else %}
+          {{ url_for('static', filename='images/default-avatar.png') }}
+         {% endif %}"
+    style="width:80px;height:80px;border-radius:50%;object-fit:cover;"
+  />
+
+  <!-- ✅ FIX: pakai blueprint -->
+  <form action="{{ url_for('profile_bp.upload_avatar') }}" method="POST" enctype="multipart/form-data">
+    <input type="file" name="avatar" accept="image/*" required>
+    <button type="submit">Upload</button>
+  </form>
+</div>
+
+<!-- ✅ OPTIONAL: link balik -->
+<p>
+  <a href="{{ url_for('pages_bp.home') }}">← Back to Home</a>
+</p>
+
+</body>
+</html>

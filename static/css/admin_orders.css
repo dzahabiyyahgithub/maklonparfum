@@ -1,0 +1,332 @@
+:root{
+  --primary: #d95997;     /* pink */
+  --secondary: #96344b;   /* maroon */
+  --accent: #82685c;      /* brown/rose */
+  --bg: #f8f2f6;          /* background lembut (custom) */
+  --text: #1f2937;
+  --muted: #6b7280;
+  --border: #e7d7e0;      /* border lembut */
+  --card: #ffffff;
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.page {
+  max-width: 1200px;
+  margin: 30px auto;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: 22px;
+  color: var(--secondary);
+}
+
+.page-header p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* Tabs */
+.tabs {
+  margin: 20px 0;
+}
+
+.tab {
+  padding: 8px 16px;
+  background: #f1e5ec;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--secondary);
+  font-size: 14px;
+  margin-right: 6px;
+}
+
+.tab:hover {
+  background: #f6ecf2;
+}
+
+.tab.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+}
+
+/* Card */
+.card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.06);
+  border: 1px solid var(--border);
+}
+
+/* Toolbar */
+.toolbar-row {
+  display: grid;
+  grid-template-columns: 1fr 200px auto auto;
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 20px;
+}
+
+.field label {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 4px;
+  display: block;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: white;
+  outline: none;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(217, 89, 151, 0.18);
+}
+
+.btn-primary {
+  padding: 10px 16px;
+  background: var(--primary);
+  border: none;
+  color: white;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  opacity: 0.92;
+}
+
+/* tombol export pakai secondary */
+.btn-export {
+  padding: 10px 16px;
+  background: var(--secondary);
+  color: white;
+  border-radius: 8px;
+  text-decoration: none;
+}
+
+.btn-export:hover {
+  opacity: 0.92;
+}
+
+/* Table */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.data-table thead th {
+  background: #fbf6f9;
+  padding: 12px;
+  color: var(--muted);
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+}
+
+.data-table td {
+  padding: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.data-table tbody tr:hover {
+  background: #fbf6f9;
+}
+
+/* Customer */
+.customer {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: white;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Status */
+.badge {
+  display: inline-flex;        /* ⬅️ KUNCI BIAR GA FULL */
+  align-items: center;
+  justify-content: center;
+  width: fit-content;          /* ⬅️ ikut teks */
+  max-width: max-content;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.status-box .badge {
+  align-self: flex-start;
+}
+
+
+.badge.pending_payment { background: var(--accent); }
+.badge.paid            { background: var(--primary); }
+.badge.shipped         { background: var(--secondary); }
+.badge.pending_payment,
+.badge.paid,
+.badge.shipped {
+  color: #ffffff !important;
+}
+
+
+/* Status dropdown */
+.status-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.status-select {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  font-size: 12px;
+  background: white;
+}
+
+/* STATUS COLUMN */
+.status-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 220px;
+}
+
+.status-box select {
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  font-size: 12px;
+}
+
+/* UPLOAD */
+.upload-proof-form {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.upload-proof-form input {
+  font-size: 11px;
+}
+
+.btn-upload {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(217, 89, 151, 0.35);
+  background: rgba(217, 89, 151, 0.10);
+  color: var(--secondary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.btn-upload:hover {
+  background: rgba(217, 89, 151, 0.16);
+}
+
+.proof-link {
+  font-size: 12px;
+  color: var(--secondary);
+  text-decoration: none;
+}
+
+.proof-link:hover {
+  text-decoration: underline;
+}
+
+/* OPERATE GRID */
+.operate-grid {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 6px;
+}
+
+/* Tombol Operate (sebelumnya .operate button tapi kamu pakai .operate-grid button) */
+.operate-grid button {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(150, 52, 75, 0.25);
+  background: rgba(150, 52, 75, 0.08);
+  color: var(--secondary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.operate-grid button:hover {
+  background: rgba(150, 52, 75, 0.12);
+}
+
+.operate-grid .danger {
+  background: rgba(150, 52, 75, 0.12);
+  border-color: rgba(150, 52, 75, 0.35);
+  color: var(--secondary);
+}
+
+/* Pagination */
+.pagination {
+  margin-top: 20px;
+  text-align: center;
+}
+
+.pagination a {
+  padding: 6px 10px;
+  margin: 0 3px;
+  border-radius: 6px;
+  background: #f1e5ec;
+  border: 1px solid var(--border);
+  text-decoration: none;
+  color: var(--secondary);
+}
+
+.pagination a.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+}
+
+/* Navbar hamburger icon putih (sesuai request kamu sebelumnya) */
+.navbar .menu-toggle i {
+  color: #ffffff !important;
+}
+
+.operate-grid button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

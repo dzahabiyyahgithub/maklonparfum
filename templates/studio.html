@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AuraLab Studio Kustomisasi</title>
+
+  <!-- CSS utama (biar navbar sama) -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/studio.css') }}" />
+
+  <!-- Font Awesome (icon navbar) -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
+
+  <!-- SPLINE VIEWER -->
+  <script type="module" src="https://unpkg.com/@splinetool/viewer@1.12.16/build/spline-viewer.js"></script>
+</head>
+
+<body class="perfume-decor-bg">
+
+<!-- =========================================================
+     ✅ NAVBAR BONUS (COPY DARI INDEX)
+========================================================== -->
+<nav class="navbar">
+  <div class="navbar-container">
+
+    <!-- LOGO -->
+    <div class="navbar-logo">
+      <svg class="auralab-mark" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="AuraLab mark">
+        <defs>
+          <linearGradient id="auraGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#d95997"/>
+            <stop offset="100%" stop-color="#96344b"/>
+          </linearGradient>
+        </defs>
+
+        <path fill="url(#auraGrad)" d="M30 10c10 10 18 20 18 30 0 10-8 18-18 18S12 50 12 40c0-10 8-20 18-30Z"/>
+        <circle cx="50" cy="18" r="6" fill="url(#auraGrad)"/>
+      </svg>
+
+      <span class="logo-text">AuraLab</span>
+    </div>
+
+    <!-- MENU LINKS -->
+    <ul class="navbar-links">
+      <li>
+        <a href="{{ url_for('pages_bp.home') }}"><i class="fas fa-th-large"></i> Home</a>
+      </li>
+      <li>
+        <a href="{{ url_for('pages_bp.trends_page') }}"><i class="fas fa-chart-line"></i> Trends</a>
+      </li>
+      <li>
+        <a href="{{ url_for('pages_bp.home') }}#catalog"><i class="fas fa-box-open"></i> Katalog</a>
+      </li>
+      <li>
+        <a href="{{ url_for('pages_bp.about_page') }}"><i class="fas fa-user-friends"></i> About Us</a>
+      </li>
+      <li>
+        <a href="{{ url_for('contact_bp.contact_page') }}"><i class="fas fa-headset"></i> Contact</a>
+      </li>
+    </ul>
+
+    <!-- USER AREA -->
+    <div class="navbar-user">
+      {% if current_user.is_authenticated %}
+        <span class="navbar-username">
+          <i class="fas fa-user-circle"></i>
+          {{ current_user.full_name }}
+        </span>
+
+        <a href="{{ url_for('auth_bp.logout') }}" class="logout-btn">
+          Logout
+        </a>
+      {% else %}
+        <a href="{{ url_for('pages_bp.login_page') }}" class="log-in-btn">Log In</a>
+      {% endif %}
+
+      <!-- HAMBURGER -->
+      <button class="menu-toggle" id="hamburgerBtn">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+
+  </div>
+</nav>
+
+<!-- =========================================================
+     ✅ HAMBURGER DROPDOWN BONUS
+========================================================== -->
+<div class="hamburger-dropdown" id="hamburgerMenu">
+
+  <a href="https://wa.me/NOMORWHATSAPPANDA" target="_blank">
+    Mulai Konsultasi <i class="fab fa-whatsapp"></i>
+  </a>
+
+  {% if current_user.is_authenticated %}
+    <a href="{{ url_for('orders_bp.order_history_page') }}" class="navbar-link font-bold">🧾Riwayat</a>
+    <a href="{{ url_for('orders_bp.my_orders_page') }}">🛒 My Orders</a>
+    <a href="{{ url_for('variants_bp.my_variants_page') }}">📦 My Variants</a>
+
+    {% if current_user.role == "ADMIN" %}
+      <a href="{{ url_for('admin_bp.admin_orders_page') }}">Admin Panel</a>
+    {% endif %}
+  {% endif %}
+
+</div>
+
+
+<!-- =========================================================
+     ✅ STUDIO CONTENT (ASLI KAMU)
+========================================================== -->
+<main class="studio-wrapper">
+
+  <!-- LEFT -->
+  <aside class="studio-left">
+
+    <section class="studio-card">
+      <div class="studio-card-header">
+        <span class="icon">1</span>
+        Formula & Karakter Aroma
+      </div>
+
+      <label class="studio-label">Kategori Aroma</label>
+      <select id="aromaCategory" class="studio-select">
+        <option>Fresh</option>
+        <option>Floral</option>
+        <option>Woody</option>
+        <option>Oriental</option>
+      </select>
+
+      <label class="studio-label">Konsentrasi</label>
+      <select id="aromaConcentration" class="studio-select">
+        <option>Eau de Parfum</option>
+        <option>Eau de Toilette</option>
+        <option>Extrait</option>
+      </select>
+    </section>
+
+    <section class="studio-card">
+      <div class="studio-card-header">
+        <span class="icon">2</span>
+        Kemasan & Identitas Brand
+      </div>
+
+      <label class="studio-label" for="brandName">Nama Brand</label>
+      <input id="brandName" class="studio-input" value="AuraLab" autocomplete="off" />
+
+      <label class="studio-label" for="variantName">Nama Varian</label>
+      <input id="variantName" class="studio-input" placeholder="Midnight Bloom" autocomplete="off" />
+
+      <div class="studio-row-2">
+        <div>
+          <label class="studio-label" for="bottleSize">Ukuran Botol</label>
+          <select id="bottleSize" class="studio-select">
+            <option value="30">30 ml</option>
+            <option value="50" selected>50 ml</option>
+            <option value="100">100 ml</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="studio-label" for="bottleColor">Warna Botol</label>
+          <select id="bottleColor" class="studio-select">
+            <option>Transparan</option>
+            <option>Frost</option>
+            <option>Amber</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="price-box">
+        <span>Harga</span>
+        <strong id="priceLabel">Rp 0</strong>
+      </div>
+
+      <div class="studio-actions">
+        <button id="btnSaveVariant" class="btn-primary" type="button">💾 Simpan Varian</button>
+        <button class="btn-primary" type="button" id="btnCheckout">Checkout</button>
+      </div>
+
+      <div class="studio-actions">
+        <button class="btn-secondary" type="button" id="btnExportPDF">Export PDF (Print)</button>
+      </div>
+
+    </section>
+
+  </aside>
+
+  <!-- RIGHT -->
+  <aside class="studio-right">
+    <div class="studio-right-title">PREVIEW PRODUK</div>
+    <div class="studio-right-subtitle">Mockup 3D interaktif sesuai pilihan Anda</div>
+
+    <div class="studio-bottle-stage" id="stage">
+      <div class="spline-mount" id="splineMount"></div>
+
+      <div class="label-overlay">
+        <div id="previewBrand" class="label-brand">AuraLab</div>
+        <div id="previewVariant" class="label-variant">Midnight Bloom</div>
+        <div id="previewMeta" class="label-meta">50ml · Eau de Parfum</div>
+      </div>
+    </div>
+
+    <div class="studio-right-footer">
+      <span>Warna: <strong id="previewColor">Transparan</strong></span>
+      <span>Ukuran: <strong id="previewSize">50 ml</strong></span>
+    </div>
+  </aside>
+
+</main>
+
+<!-- MODAL CHECKOUT -->
+<div class="studio-modal hidden" id="checkoutModal" aria-hidden="true">
+  <div class="modal-card">
+    <div class="modal-title">Checkout</div>
+    <p class="modal-sub">Masukkan data Anda, lalu kirim via WhatsApp.</p>
+
+    <div class="studio-row-2">
+      <div>
+        <label class="studio-label">Nama</label>
+        <input id="custName" class="studio-input" placeholder="Nama lengkap" />
+      </div>
+      <div>
+        <label class="studio-label">No. WhatsApp</label>
+        <input id="custPhone" class="studio-input" placeholder="08xxxxxxxxxx" />
+      </div>
+    </div>
+
+    <label class="studio-label">Alamat</label>
+    <textarea id="custAddress" class="studio-textarea" placeholder="Alamat lengkap..."></textarea>
+
+    <label class="studio-label">Catatan</label>
+    <textarea id="custNote" class="studio-textarea" placeholder="Catatan tambahan..."></textarea>
+
+    <p style="
+      font-size:13px;
+      margin-top:8px;
+      color:#555;
+      background:rgba(0,0,0,.04);
+      padding:10px 12px;
+      border-radius:10px;
+      line-height:1.4;
+    ">
+      ℹ️ <b>Info:</b><br>
+      Setelah Anda menekan tombol <b>Kirim WhatsApp</b>, pesanan ini akan
+      <b>otomatis tersimpan</b> dan dapat Anda lihat di halaman
+      <b>My Orders</b>.
+    </p>
+
+    <div class="modal-actions">
+      <button class="btn-secondary" id="btnCloseModal">Batal</button>
+      <button class="btn-primary" id="btnSendWA">Kirim WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<!-- ✅ JS NAVBAR HAMBURGER -->
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+<!-- ✅ JS STUDIO -->
+<script src="{{ url_for('static', filename='js/studio.js') }}"></script>
+
+</body>
+</html>

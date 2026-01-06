@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Order Management</title>
+
+  <!-- Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- ✅ Font Awesome -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
+
+  <!-- CSS utama -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_orders.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<!-- =========================================================
+     NAVBAR
+========================================================== -->
+<nav class="navbar">
+  <div class="navbar-container">
+
+    <!-- LOGO -->
+    <div class="navbar-logo">
+      <svg class="auralab-mark" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="AuraLab mark">
+        <defs>
+          <linearGradient id="auraGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#d95997"/>
+            <stop offset="100%" stop-color="#96344b"/>
+          </linearGradient>
+        </defs>
+        <path fill="url(#auraGrad)" d="M30 10c10 10 18 20 18 30 0 10-8 18-18 18S12 50 12 40c0-10 8-20 18-30Z"/>
+        <circle cx="50" cy="18" r="6" fill="url(#auraGrad)"/>
+      </svg>
+      <span class="logo-text">AuraLab</span>
+    </div>
+
+    <!-- MENU LINKS -->
+    <ul class="navbar-links">
+      <li><a href="{{ url_for('pages_bp.home') }}"><i class="fas fa-th-large"></i> Home</a></li>
+      <li><a href="{{ url_for('pages_bp.trends_page') }}"><i class="fas fa-chart-line"></i> Trends</a></li>
+      <li><a href="{{ url_for('pages_bp.home') }}#catalog"><i class="fas fa-box-open"></i> Katalog</a></li>
+      <li><a href="{{ url_for('pages_bp.about_page') }}"><i class="fas fa-user-friends"></i> About Us</a></li>
+      <li><a href="{{ url_for('contact_bp.contact_page') }}"><i class="fas fa-headset"></i> Contact</a></li>
+    </ul>
+
+    <!-- USER AREA -->
+    <div class="navbar-user">
+      <span class="navbar-username">
+        <i class="fas fa-user-shield"></i>
+        {{ current_user.full_name }} (Admin)
+      </span>
+
+      <a href="{{ url_for('auth_bp.logout') }}" class="logout-btn">Logout</a>
+
+      <button class="menu-toggle" id="hamburgerBtn">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+
+  </div>
+</nav>
+
+<!-- =========================================================
+     HAMBURGER MENU
+========================================================== -->
+<div class="hamburger-dropdown" id="hamburgerMenu">
+  <a href="{{ url_for('admin_bp.admin_orders_page') }}">📊 Admin Orders</a>
+  <a href="{{ url_for('pages_bp.home') }}">← Back to Website</a>
+
+  <a href="https://wa.me/NOMORWHATSAPPANDA" target="_blank">
+    Mulai Konsultasi <i class="fab fa-whatsapp"></i>
+  </a>
+</div>
+
+<div class="page" style="padding-top: 40px;">
+
+  <!-- ✅ TABS -->
+  <div class="tabs">
+    <a class="tab {{ 'active' if not status }}" href="{{ url_for('admin_bp.admin_orders_page') }}">All</a>
+
+    <a class="tab {{ 'active' if status=='PENDING_PAYMENT' }}"
+       href="{{ url_for('admin_bp.admin_orders_page', status='PENDING_PAYMENT') }}">
+      Pending ({{ status_counts.get('PENDING_PAYMENT', 0) }})
+    </a>
+
+    <a class="tab {{ 'active' if status=='PAID' }}"
+       href="{{ url_for('admin_bp.admin_orders_page', status='PAID') }}">
+      Paid ({{ status_counts.get('PAID', 0) }})
+    </a>
+
+    <a class="tab {{ 'active' if status=='SHIPPED' }}"
+       href="{{ url_for('admin_bp.admin_orders_page', status='SHIPPED') }}">
+      Shipped ({{ status_counts.get('SHIPPED', 0) }})
+    </a>
+  </div>
+
+  <!-- CARD -->
+  <div class="card">
+
+    <!-- ✅ TOOLBAR -->
+    <form class="toolbar" method="get" action="{{ url_for('admin_bp.admin_orders_page') }}">
+      <div class="toolbar-row">
+
+        <div class="field">
+          <label>Work Name</label>
+          <input type="text" name="q" value="{{ q or '' }}" placeholder="Please enter here">
+        </div>
+
+        <div class="field">
+          <label>Status</label>
+          <select name="status">
+            <option value="">All</option>
+            {% for s in statuses %}
+              <option value="{{ s }}" {{ 'selected' if s==status }}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <button class="btn-primary" type="submit">🔍 Search</button>
+
+        {% if export_enabled is defined and export_enabled %}
+          <a href="{{ url_for('admin_bp.export_orders') }}" class="btn-export">⬇ Export</a>
+        {% endif %}
+      </div>
+    </form>
+
+    <!-- ✅ TABLE -->
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Order</th>
+          <th>Customer</th>
+          <th>Status</th>
+          <th>Operate</th>
+        </tr>
+      </thead>
+
+      <tbody>
+      {% for o in orders %}
+      <tr>
+
+        <!-- ORDER -->
+        <td>
+          <b>#{{ o.id }}</b><br>
+          <small>{{ o.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+        </td>
+
+        <!-- CUSTOMER -->
+        <td class="customer">
+          <div class="avatar">{{ o.user.full_name[0] }}</div>
+          <div>
+            <b>{{ o.user.full_name }}</b><br>
+            <small>{{ o.user.email }}</small>
+          </div>
+        </td>
+
+        <!-- STATUS -->
+        <td>
+          <div class="status-box">
+            <span class="badge {{ o.status|lower }}">{{ o.status }}</span>
+
+            <!-- Dropdown status -->
+            <select class="status-select" data-id="{{ o.id }}">
+              {% for s in statuses %}
+                <option value="{{ s }}" {% if o.status==s %}selected{% endif %}>{{ s }}</option>
+              {% endfor %}
+            </select>
+
+            <!-- Upload Bukti -->
+            {% if not o.payment_proof %}
+              <form class="upload-proof-form"
+                    method="POST"
+                    enctype="multipart/form-data"
+                    data-order-id="{{ o.id }}">
+                <input type="file" name="payment_proof" accept=".jpg,.jpeg,.png,.pdf" required>
+                <button type="submit" class="btn-upload">Upload Bukti</button>
+              </form>
+            {% else %}
+              <a href="{{ url_for('static', filename=o.payment_proof) }}" target="_blank" class="proof-link">
+                Lihat Bukti
+              </a>
+            {% endif %}
+          </div>
+        </td>
+
+        <!-- OPERATE -->
+        <td>
+          <div class="operate-grid">
+            <button type="button" class="btn-save" data-order-id="{{ o.id }}">Save</button>
+
+            <button disabled title="Coming soon">Notice</button>
+            <button disabled title="Coming soon">Reply</button>
+
+            <button
+              type="button"
+              class="btn-cancel danger"
+              data-order-id="{{ o.id }}"
+              {% if o.status in ['SHIPPED','DONE','CANCELLED'] %}disabled{% endif %}
+            >
+              Cancel
+            </button>
+          </div>
+        </td>
+
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+
+    <!-- ✅ PAGINATION -->
+    <div class="pagination">
+      {% if pagination.has_prev %}
+        <a href="{{ url_for('admin_bp.admin_orders_page', page=pagination.prev_num, status=status, q=q) }}">‹</a>
+      {% endif %}
+
+      {% for p in pagination.iter_pages() %}
+        {% if p %}
+          <a href="{{ url_for('admin_bp.admin_orders_page', page=p, status=status, q=q) }}"
+             class="{{ 'active' if p==pagination.page }}">
+            {{ p }}
+          </a>
+        {% endif %}
+      {% endfor %}
+
+      {% if pagination.has_next %}
+        <a href="{{ url_for('admin_bp.admin_orders_page', page=pagination.next_num, status=status, q=q) }}">›</a>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+
+<!-- ✅ JS Endpoint untuk admin_orders.js -->
+<script>
+  window.ADMIN_UPDATE_STATUS_URL = "{{ url_for('admin_bp.update_order_status', order_id=999999) }}".replace("999999", "{id}");
+  window.ADMIN_CANCEL_ORDER_URL  = "{{ url_for('admin_bp.cancel_order', order_id=999999) }}".replace("999999", "{id}");
+  window.ADMIN_UPLOAD_PROOF_URL  = "{{ url_for('admin_bp.upload_payment_proof', order_id=999999) }}".replace("999999", "{id}");
+</script>
+
+<script src="{{ url_for('static', filename='js/admin_orders.js') }}"></script>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>

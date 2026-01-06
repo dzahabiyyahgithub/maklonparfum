@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Orders — AuraLab</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+  <!-- Font Awesome -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
+
+  <style>
+    .orders-wrap{ max-width: 980px; margin: 24px auto; padding: 0 16px; }
+    .orders-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin-bottom:14px; }
+    .orders-title{ font-size: 22px; font-weight: 900; letter-spacing:.3px; }
+    .orders-sub{ font-size: 13px; opacity:.75; margin-top:4px; }
+    .top-actions{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .btn-soft{
+      border: 1px solid rgba(0,0,0,.12);
+      background: rgba(255,255,255,.75);
+      padding: 9px 11px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-weight: 900;
+      font-size: 12px;
+      text-decoration:none;
+      color: inherit;
+      box-shadow: 0 10px 18px rgba(0,0,0,.05);
+      backdrop-filter: blur(8px);
+    }
+
+    .order-grid{ display:grid; grid-template-columns: 1fr; gap: 12px; margin-top: 14px; }
+    .order-card{
+      background: rgba(255,255,255,.78);
+      border: 1px solid rgba(0,0,0,.08);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 14px 28px rgba(0,0,0,.06);
+      backdrop-filter: blur(10px);
+    }
+    .order-top{ display:flex; align-items:flex-start; justify-content:space-between; gap: 12px; }
+    .order-id{ font-weight: 1000; letter-spacing:.2px; }
+    .muted{ font-size: 12px; opacity: .65; margin-top: 2px; }
+    .order-meta{ margin-top: 10px; font-size: 13px; opacity: .9; line-height: 1.4; }
+
+    /* ===== Badge ===== */
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 1000;
+      letter-spacing: .3px;
+      border: 1px solid rgba(0,0,0,.10);
+      background: rgba(255,255,255,.75);
+      white-space: nowrap;
+    }
+    .badge::before{
+      content:"";
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #999;
+      box-shadow: 0 0 0 3px rgba(153,153,153,.18);
+    }
+
+    .tab-btn.active{
+      background: rgba(217,89,151,.18);
+      border-color: rgba(217,89,151,.35);
+    }
+
+    /* Status colors */
+    .badge-pending_payment{ color:#6b4f00; border-color: rgba(255,193,7,.35); background: rgba(255,193,7,.12); }
+    .badge-pending_payment::before{ background:#ffc107; box-shadow: 0 0 0 3px rgba(255,193,7,.22); }
+
+    .badge-paid{ color:#0b4a2f; border-color: rgba(40,167,69,.35); background: rgba(40,167,69,.12); }
+    .badge-paid::before{ background:#28a745; box-shadow: 0 0 0 3px rgba(40,167,69,.22); }
+
+    .badge-rnd{ color:#0d3d66; border-color: rgba(13,110,253,.35); background: rgba(13,110,253,.12); }
+    .badge-rnd::before{ background:#0d6efd; box-shadow: 0 0 0 3px rgba(13,110,253,.22); }
+
+    .badge-production{ color:#3a2f0b; border-color: rgba(255,159,64,.35); background: rgba(255,159,64,.12); }
+    .badge-production::before{ background:#ff9f40; box-shadow: 0 0 0 3px rgba(255,159,64,.22); }
+
+    .badge-qc{ color:#3b145b; border-color: rgba(111,66,193,.35); background: rgba(111,66,193,.12); }
+    .badge-qc::before{ background:#6f42c1; box-shadow: 0 0 0 3px rgba(111,66,193,.22); }
+
+    .badge-shipped{ color:#0f4c5c; border-color: rgba(23,162,184,.35); background: rgba(23,162,184,.12); }
+    .badge-shipped::before{ background:#17a2b8; box-shadow: 0 0 0 3px rgba(23,162,184,.22); }
+
+    .badge-done{ color:#1f3d1a; border-color: rgba(34,197,94,.35); background: rgba(34,197,94,.12); }
+    .badge-done::before{ background:#22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.22); }
+
+    .badge-cancelled{ color:#5b1212; border-color: rgba(220,53,69,.35); background: rgba(220,53,69,.12); }
+    .badge-cancelled::before{ background:#dc3545; box-shadow: 0 0 0 3px rgba(220,53,69,.22); }
+
+    /* mini timeline */
+    .timeline{
+      display:flex; gap:10px; flex-wrap:wrap; margin-top: 10px;
+      font-size: 12px; opacity: .85;
+    }
+    .step{
+      display:inline-flex; align-items:center; gap:6px;
+      border: 1px solid rgba(0,0,0,.10);
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.6);
+    }
+    .dot{ width:8px; height:8px; border-radius:999px; background:#bbb; }
+    .active .dot{ background:#111; }
+  </style>
+
+  <!-- ✅ URLS SAFE -->
+  <script>
+    const LOGIN_URL = "{{ url_for('pages_bp.login_page') }}";
+    const ORDERS_API_URL = "{{ url_for('orders_bp.list_orders') }}?exclude_done=1";
+  </script>
+</head>
+
+<body class="perfume-decor-bg">
+
+<!-- =========================================================
+     NAVBAR
+========================================================== -->
+<nav class="navbar">
+  <div class="navbar-container">
+    <div class="navbar-logo">
+      <svg class="auralab-mark" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="AuraLab mark">
+        <defs>
+          <linearGradient id="auraGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#d95997"/>
+            <stop offset="100%" stop-color="#96344b"/>
+          </linearGradient>
+        </defs>
+        <path fill="url(#auraGrad)" d="M30 10c10 10 18 20 18 30 0 10-8 18-18 18S12 50 12 40c0-10 8-20 18-30Z"/>
+        <circle cx="50" cy="18" r="6" fill="url(#auraGrad)"/>
+      </svg>
+      <span class="logo-text">AuraLab</span>
+    </div>
+
+    <ul class="navbar-links">
+      <li><a href="{{ url_for('pages_bp.home') }}"><i class="fas fa-th-large"></i> Home</a></li>
+      <li><a href="{{ url_for('pages_bp.trends_page') }}"><i class="fas fa-chart-line"></i> Trends</a></li>
+      <li><a href="{{ url_for('pages_bp.home') }}#catalog"><i class="fas fa-box-open"></i> Katalog</a></li>
+      <li><a href="{{ url_for('pages_bp.about_page') }}"><i class="fas fa-user-friends"></i> About Us</a></li>
+      <li><a href="{{ url_for('contact_bp.contact_page') }}"><i class="fas fa-headset"></i> Contact</a></li>
+    </ul>
+
+    <div class="navbar-user">
+      {% if current_user.is_authenticated %}
+        <span class="navbar-username">
+          <i class="fas fa-user-circle"></i>
+          {{ current_user.full_name }}
+        </span>
+        <a href="{{ url_for('auth_bp.logout') }}" class="logout-btn">Logout</a>
+      {% else %}
+        <a href="{{ url_for('pages_bp.login_page') }}" class="log-in-btn">Log In</a>
+      {% endif %}
+
+      <button class="menu-toggle" id="hamburgerBtn">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- =========================================================
+     HAMBURGER DROPDOWN
+========================================================== -->
+<div class="hamburger-dropdown" id="hamburgerMenu">
+
+  <a href="https://wa.me/NOMORWHATSAPPANDA" target="_blank">
+    Mulai Konsultasi <i class="fab fa-whatsapp"></i>
+  </a>
+
+  {% if current_user.is_authenticated %}
+    <a href="{{ url_for('orders_bp.order_history_page') }}" class="navbar-link font-bold">🧾Riwayat</a>
+    <a href="{{ url_for('orders_bp.my_orders_page') }}">🛒 My Orders</a>
+    <a href="{{ url_for('variants_bp.my_variants_page') }}">📦 My Variants</a>
+    {% if current_user.role == "ADMIN" %}
+      <a href="{{ url_for('admin_bp.admin_orders_page') }}">Admin Panel</a>
+    {% endif %}
+  {% endif %}
+
+</div>
+
+<!-- =========================================================
+     CONTENT
+========================================================== -->
+<div class="orders-wrap">
+  <div class="orders-head">
+    <div>
+      <div class="orders-title">📦 My Orders</div>
+      <div class="orders-sub">Status produksi auto-update tiap 5 detik</div>
+    </div>
+
+    <div class="top-actions">
+      <a class="btn-soft" href="{{ url_for('variants_bp.my_variants_page') }}">💾 My Variants</a>
+      <a class="btn-soft" href="{{ url_for('pages_bp.studio_page') }}">+ Buat Kustom</a>
+    </div>
+  </div>
+
+  <div class="orders-tabs" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+  <button class="btn-soft tab-btn active" data-tab="all">ALL</button>
+  <button class="btn-soft tab-btn" data-tab="product">🛒 Product</button>
+  <button class="btn-soft tab-btn" data-tab="custom">🎨 Kustomisasi</button>
+  <button class="btn-soft tab-btn" data-tab="trends">🔥 Trends</button>
+</div>
+
+
+  <div id="ordersList" class="order-grid">
+    {% if orders|length == 0 %}
+      <div class="order-card">
+        <strong>Belum ada order</strong>
+        <div class="order-meta">Buat desain di Studio → Checkout → order muncul di sini.</div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- MODAL BUKTI -->
+<div id="proofModal" style="
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.6);
+  z-index:9999;
+  align-items:center;
+  justify-content:center;
+">
+  <div style="
+    background:#fff;
+    padding:14px;
+    border-radius:14px;
+    max-width:90%;
+    max-height:90%;
+    position:relative;
+  ">
+    <button id="btnCloseModal" style="
+      position:absolute;
+      top:8px;
+      right:10px;
+      border:none;
+      background:#000;
+      color:#fff;
+      padding:6px 10px;
+      border-radius:8px;
+      cursor:pointer;
+    ">✕</button>
+
+    <img id="proofImg" style="max-width:100%; max-height:80vh; display:none;">
+    <iframe id="proofPdf" style="width:80vw; height:80vh; display:none;"></iframe>
+  </div>
+</div>
+
+<script>
+  const ordersList = document.getElementById("ordersList");
+  let allOrders = [];
+  let activeTab = "all";
+
+  const STATUS_LABEL_ID = {
+    PENDING_PAYMENT: "Menunggu Pembayaran",
+    PAID: "Pembayaran Masuk",
+    RND: "R&D / Sampling",
+    PRODUCTION: "Produksi",
+    QC: "Quality Control",
+    SHIPPED: "Dikirim",
+    DONE: "Selesai",
+    CANCELLED: "Dibatalkan",
+  };
+
+  const FLOW = ["PENDING_PAYMENT","PAID","RND","PRODUCTION","QC","SHIPPED","DONE"];
+
+  function escapeHtml(s){
+    return String(s || "")
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+
+  function statusText(code){
+    return STATUS_LABEL_ID[code] || code || "PENDING_PAYMENT";
+  }
+
+  function renderTimeline(status){
+    const idx = FLOW.indexOf(status);
+    if (idx === -1) return "";
+    return `
+      <div class="timeline">
+        ${FLOW.map((s, i) => {
+          const active = i <= idx ? "active" : "";
+          return `<span class="step ${active}">
+            <span class="dot"></span>${escapeHtml(statusText(s))}
+          </span>`;
+        }).join("")}
+      </div>
+    `;
+  }
+function renderSpecs(p) {
+  const specs = [];
+  if (p.brand) specs.push(`<b>Brand:</b> ${escapeHtml(p.brand)}`);
+  if (p.type) specs.push(`<b>Type:</b> ${escapeHtml(p.type)}`);
+  if (p.size_ml) specs.push(`<b>Size:</b> ${escapeHtml(p.size_ml)}ml`);
+  if (p.size) specs.push(`<b>Size:</b> ${escapeHtml(p.size)}`);
+  if (p.concentration) specs.push(`<b>Konsentrasi:</b> ${escapeHtml(p.concentration)}`);
+  if (p.color) specs.push(`<b>Warna:</b> ${escapeHtml(p.color)}`);
+  return specs.length ? specs.join(" | ") : "-";
+}
+
+function renderSection(title, orders) {
+  if (!orders || orders.length === 0) return "";
+  return `
+    <h3 style="margin:25px 0 10px; font-weight:900; font-size:18px;">
+      ${title}
+    </h3>
+    ${orders.map(renderOrderCard).join("")}
+  `;
+}
+
+function renderOrderCard(o) {
+  const statusCode = (o.status || "PENDING_PAYMENT").toUpperCase();
+  const created = escapeHtml((o.created_at || "").replace("T"," ").slice(0,16));
+  const p = (o.data?.product) || (o.data?.items && o.data.items[0]) || {};
+
+  const proofHtml = o.payment_proof
+    ? `
+      <br><br><strong>Bukti Pembayaran:</strong><br>
+      <button
+        type="button"
+        class="btn-proof"
+        data-proof="/static/${escapeHtml(o.payment_proof)}"
+        style="border:1px solid rgba(0,0,0,.15); padding:8px 10px; border-radius:10px; cursor:pointer; background:#fff; font-weight:900;"
+      >
+        📄 Lihat Bukti Pembayaran
+      </button>
+    `
+    : "";
+
+  return `
+    <div class="order-card">
+      <div class="order-top">
+        <div>
+          <div class="order-id">Order #${escapeHtml(o.id)}</div>
+          <div class="muted">${created}</div>
+        </div>
+
+        <span class="badge badge-${statusCode.toLowerCase()}">
+          ${escapeHtml(statusCode)}
+        </span>
+      </div>
+
+      <div class="order-meta">
+        <strong>Produk:</strong><br>
+        <b>${escapeHtml(p.name || p.variant || "-")}</b><br>
+        ${renderSpecs(p)}<br>
+        <b>Harga:</b> ${escapeHtml(p.price || "-")}
+
+        <br><br>
+        <strong>Status:</strong> ${escapeHtml(statusText(statusCode))}
+        ${renderTimeline(statusCode)}
+        ${proofHtml}
+      </div>
+    </div>
+  `;
+}
+
+function renderByTab(tab) {
+  const items = allOrders || [];
+
+  const trendsOrders = items.filter(o => o.data?.source === "trends");
+  const productOrders = items.filter(o => o.data?.source === "product");
+  const customOrders  = items.filter(o => o.data?.source === "custom");
+  const unknownOrders = items.filter(o => !o.data?.source);
+
+  if (tab === "product") {
+    ordersList.innerHTML = productOrders.map(renderOrderCard).join("") || `
+      <div class="order-card"><strong>Belum ada order Product</strong></div>
+    `;
+    return;
+  }
+
+  if (tab === "custom") {
+    ordersList.innerHTML = customOrders.map(renderOrderCard).join("") || `
+      <div class="order-card"><strong>Belum ada order Kustomisasi</strong></div>
+    `;
+    return;
+  }
+
+  if (tab === "trends") {
+    ordersList.innerHTML = trendsOrders.map(renderOrderCard).join("") || `
+      <div class="order-card"><strong>Belum ada order Trends</strong></div>
+    `;
+    return;
+  }
+
+  // ✅ ALL tab
+  ordersList.innerHTML = `
+    ${renderSection("🔥 Trends", trendsOrders)}
+    ${renderSection("🛒 Product", productOrders)}
+    ${renderSection("🎨 Kustomisasi", customOrders)}
+    ${renderSection("📦 Lainnya", unknownOrders)}
+  `;
+}
+
+function renderOrders(items) {
+  if (!items || items.length === 0) {
+    ordersList.innerHTML = `
+      <div class="order-card">
+        <strong>Belum ada order</strong>
+      </div>
+    `;
+    return;
+  }
+
+  allOrders = items;
+  renderByTab(activeTab);
+}
+
+// ✅ tab click
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest(".tab-btn");
+  if (!btn) return;
+
+  activeTab = btn.dataset.tab;
+
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+
+  renderByTab(activeTab);
+});
+
+async function fetchOrders(){
+  try{
+    const res = await fetch(ORDERS_API_URL);
+    if(res.status === 401){
+      window.location.href = LOGIN_URL;
+      return;
+    }
+
+    const data = await res.json();
+    if(!data.ok) return;
+
+    renderOrders(data.items);
+  } catch(e){
+    console.error(e);
+  }
+}
+
+fetchOrders();
+setInterval(fetchOrders, 5000);
+
+
+  // ============ MODAL PROOF ============
+  const proofModal = document.getElementById("proofModal");
+  const btnCloseModal = document.getElementById("btnCloseModal");
+  const proofImg = document.getElementById("proofImg");
+  const proofPdf = document.getElementById("proofPdf");
+
+  function openProof(url){
+    proofImg.style.display = "none";
+    proofPdf.style.display = "none";
+    proofImg.src = "";
+    proofPdf.src = "";
+
+    if (url.toLowerCase().endsWith(".pdf")){
+      proofPdf.src = url;
+      proofPdf.style.display = "block";
+    } else {
+      proofImg.src = url;
+      proofImg.style.display = "block";
+    }
+
+    proofModal.style.display = "flex";
+  }
+
+  function closeProof(){
+    proofModal.style.display = "none";
+    proofImg.src = "";
+    proofPdf.src = "";
+  }
+
+  btnCloseModal.addEventListener("click", closeProof);
+  proofModal.addEventListener("click", (e) => {
+    if (e.target === proofModal) closeProof();
+  });
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest(".btn-proof");
+    if (!btn) return;
+
+    const url = btn.dataset.proof;
+    if (!url) return;
+
+    openProof(url);
+  });
+</script>
+
+</body>
+</html>

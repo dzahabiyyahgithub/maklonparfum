@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Riwayat Pembelian — AuraLab</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
+  <style>
+    .page-wrap{
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+    .content-box{
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 18px;
+    }
+    .card{
+      background: rgba(255,255,255,0.85);
+      border-radius: 20px;
+      padding: 18px 20px;
+      border: 1px solid rgba(0,0,0,0.06);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+      margin-bottom: 16px;
+      backdrop-filter: blur(8px);
+    }
+    .badge-done{
+      background: #16a34a;
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .btn{
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #111827;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .btn:hover{opacity:.9;}
+  </style>
+</head>
+
+<body class="bg-gradient-to-b from-pink-200 via-pink-100 to-pink-200">
+
+<!-- =========================================================
+     NAVBAR
+========================================================== -->
+<nav class="navbar">
+  <div class="navbar-container">
+
+    <!-- LOGO -->
+    <!-- LOGO -->
+<div class="navbar-logo">
+  <svg class="auralab-mark" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="AuraLab mark">
+    <defs>
+      <linearGradient id="auraGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#d95997"/>
+        <stop offset="100%" stop-color="#96344b"/>
+      </linearGradient>
+    </defs>
+
+    <!-- main droplet/leaf -->
+    <path fill="url(#auraGrad)" d="M30 10c10 10 18 20 18 30 0 10-8 18-18 18S12 50 12 40c0-10 8-20 18-30Z"/>
+    <!-- small accent dot -->
+    <circle cx="50" cy="18" r="6" fill="url(#auraGrad)"/>
+  </svg>
+
+  <span class="logo-text">AuraLab</span>
+</div>
+
+    <!-- MENU LINKS -->
+    <ul class="navbar-links">
+      <li>
+        <a href="{{ url_for('pages_bp.home') }}"><i class="fas fa-th-large"></i> Home</a>
+      </li>
+      <li>
+        <a href="{{ url_for('pages_bp.trends_page') }}"><i class="fas fa-chart-line"></i> Trends</a>
+      </li>
+      <li>
+        <a href="{{ url_for('pages_bp.home') }}#catalog">
+          <i class="fas fa-box-open"></i> Katalog
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('pages_bp.about_page') }}">
+          <i class="fas fa-user-friends"></i> About Us
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('contact_bp.contact_page') }}"><i class="fas fa-headset"></i> Contact</a>
+      </li>
+      <li class="coming-soon">
+        <a href="#"><i class="fas fa-star"></i> Fitur Baru</a>
+        <span class="badge">Coming soon!</span>
+      </li>
+    </ul>
+
+    <!-- USER AREA -->
+    <div class="navbar-user">
+      {% if current_user.is_authenticated %}
+        <span class="navbar-username">
+          <i class="fas fa-user-circle"></i>
+          {{ current_user.full_name }}
+        </span>
+
+        <a href="{{ url_for('auth_bp.logout') }}" class="logout-btn">
+          Logout
+        </a>
+      {% else %}
+        <a href="{{ url_for('pages_bp.login_page') }}" class="log-in-btn">Log In</a>
+      {% endif %}
+
+      <!-- HAMBURGER -->
+      <button class="menu-toggle" id="hamburgerBtn">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+
+  </div>
+</nav>
+
+<!-- =========================================================
+     HAMBURGER DROPDOWN
+========================================================== -->
+<div class="hamburger-dropdown" id="hamburgerMenu">
+
+  <a href="https://wa.me/NOMORWHATSAPPANDA" target="_blank">
+    Mulai Konsultasi <i class="fab fa-whatsapp"></i>
+  </a>
+
+  {% if current_user.is_authenticated %}
+    <a href="{{ url_for('orders_bp.my_orders_page') }}">🛒 My Orders</a>
+    <a href="{{ url_for('variants_bp.my_variants_page') }}">📦 My Variants</a>
+    <a href="{{ url_for('orders_bp.order_history_page') }}" class="navbar-link font-bold">🧾Riwayat</a>
+
+    {% if current_user.role == "ADMIN" %}
+      <a href="{{ url_for('admin_bp.admin_orders_page') }}">Admin Panel</a>
+
+    {% endif %}
+  {% endif %}
+
+</div>
+  <div class="page-wrap">
+    <div class="content-box">
+
+      <!-- HEADER -->
+      <div class="card">
+        <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
+          <div>
+            <h1 class="text-2xl font-extrabold text-gray-900">Riwayat Pembelian</h1>
+            <p class="text-gray-700 mt-1">
+              Semua pesanan yang telah selesai <b>(DONE)</b> akan tersimpan di sini.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ORDERS -->
+      {% if orders|length == 0 %}
+        <div class="card">
+          <p class="text-gray-700">Belum ada riwayat pembelian.</p>
+        </div>
+      {% else %}
+        {% for o in orders %}
+          {% set p = (o.data or {}).get("product", {}) %}
+          <div class="card">
+            <div class="flex justify-between items-start gap-3">
+              <div>
+                <h3 class="text-lg font-extrabold text-gray-900">Order #{{ o.id }}</h3>
+                <p class="text-sm text-gray-600 mt-1">
+                  Selesai pada:
+                  {% if o.updated_at %}
+                    {{ o.updated_at.strftime("%d-%m-%Y %H:%M") }}
+                  {% else %}
+                    -
+                  {% endif %}
+                </p>
+              </div>
+              <span class="badge-done">DONE</span>
+            </div>
+
+            <hr class="my-3 border-pink-200" />
+
+            <!-- ✅ DETAIL PRODUK SESUAI DATA JSON ORDER -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm text-gray-800">
+                <div><b>Produk:</b> {{ p.get("variant", "-") }}</div>
+                <div><b>Brand:</b> {{ p.get("brand", "-") }}</div>
+                <div><b>Ukuran:</b> {{ p.get("size_ml", "-") }} ml</div>
+                <div><b>Warna Botol:</b> {{ p.get("color", "-") }}</div>
+                <div><b>Konsentrasi:</b> {{ p.get("concentration", "-") }}</div>
+                <div><b>Harga:</b> Rp {{ p.get("price", "-") }}</div>
+            </div>
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <!-- PAGINATION -->
+      {% if pagination.pages > 1 %}
+      <div class="flex justify-center items-center gap-3 mt-6">
+        {% if pagination.has_prev %}
+          <a class="btn" href="{{ url_for('orders_bp.order_history_page', page=pagination.prev_num) }}">Prev</a>
+        {% endif %}
+        <span class="font-bold text-gray-800">Page {{ pagination.page }} / {{ pagination.pages }}</span>
+        {% if pagination.has_next %}
+          <a class="btn" href="{{ url_for('orders_bp.order_history_page', page=pagination.next_num) }}">Next</a>
+        {% endif %}
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</body>
+</html>

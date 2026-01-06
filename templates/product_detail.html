@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ product.name }} - AuraLab</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
+</head>
+
+<body>
+
+  <script>
+    const CURRENT_USER_ID = "{{ current_user.id }}";
+  </script>
+
+<!-- =========================================================
+     NAVBAR
+========================================================== -->
+<nav class="navbar">
+  <div class="navbar-container">
+
+    <!-- LOGO -->
+    <!-- LOGO -->
+<div class="navbar-logo">
+  <svg class="auralab-mark" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="AuraLab mark">
+    <defs>
+      <linearGradient id="auraGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#d95997"/>
+        <stop offset="100%" stop-color="#96344b"/>
+      </linearGradient>
+    </defs>
+
+    <!-- main droplet/leaf -->
+    <path fill="url(#auraGrad)" d="M30 10c10 10 18 20 18 30 0 10-8 18-18 18S12 50 12 40c0-10 8-20 18-30Z"/>
+    <!-- small accent dot -->
+    <circle cx="50" cy="18" r="6" fill="url(#auraGrad)"/>
+  </svg>
+
+  <span class="logo-text">AuraLab</span>
+</div>
+
+    <!-- MENU LINKS -->
+    <ul class="navbar-links">
+      <li>
+        <a href="{{ url_for('pages_bp.home') }}"><i class="fas fa-th-large"></i> Home</a>
+      </li>
+      <li>
+        <a href="{{ url_for('pages_bp.trends_page') }}"><i class="fas fa-chart-line"></i> Trends</a>
+      </li>
+      <li>
+        <a href="{{ url_for('pages_bp.home') }}#catalog">
+          <i class="fas fa-box-open"></i> Katalog
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('pages_bp.about_page') }}">
+          <i class="fas fa-user-friends"></i> About Us
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('contact_bp.contact_page') }}"><i class="fas fa-headset"></i> Contact</a>
+      </li>
+      <li class="coming-soon">
+        <a href="#"><i class="fas fa-star"></i> Fitur Baru</a>
+        <span class="badge">Coming soon!</span>
+      </li>
+    </ul>
+
+    <!-- USER AREA -->
+    <div class="navbar-user">
+      {% if current_user.is_authenticated %}
+        <span class="navbar-username">
+          <i class="fas fa-user-circle"></i>
+          {{ current_user.full_name }}
+        </span>
+
+        <a href="{{ url_for('auth_bp.logout') }}" class="logout-btn">
+          Logout
+        </a>
+      {% else %}
+        <a href="{{ url_for('pages_bp.login_page') }}" class="log-in-btn">Log In</a>
+      {% endif %}
+
+      <!-- HAMBURGER -->
+      <button class="menu-toggle" id="hamburgerBtn">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+
+  </div>
+</nav>
+
+
+  <div class="pd-container">
+    <div class="pd-grid">
+
+      <!-- LEFT IMAGE -->
+      <div class="pd-left">
+        <div class="pd-main-img">
+          <img id="mainProductImage"
+               src="{{ url_for('static', filename=product.image) }}"
+               alt="{{ product.name }}" />
+        </div>
+
+            <div class="pd-thumbs">
+              {% for img in gallery %}
+                <img class="thumb {% if loop.first %}active{% endif %}"
+                    src="{{ url_for('static', filename=img) }}"
+                    onclick="changeImage(this)" />
+              {% endfor %}
+            </div>
+
+          </div> 
+
+      <!-- RIGHT INFO -->
+      <div class="pd-right">
+        <h1 class="pd-title">{{ product.name }}</h1>
+        <p class="pd-subtitle">EAU DE PARFUME 100 ML</p>
+
+        <div class="pd-rating">
+          <span class="stars">
+            {% for i in range(1,6) %}
+              {% if product.rating >= i %} ★ {% else %} ☆ {% endif %}
+            {% endfor %}
+          </span>
+          <span class="review-text">( 5 Customer Review )</span>
+        </div>
+
+        <div class="pd-price">SAR{{ "%.2f"|format(product.price) }}</div>
+
+        <!-- QTY -->
+        <div class="pd-qty">
+          <span>QTY</span>
+          <div class="qty-box">
+            <button onclick="qtyMinus()">−</button>
+            <input id="qtyInput" type="text" value="1" readonly />
+            <button onclick="qtyPlus()">+</button>
+          </div>
+        </div>
+
+        <!-- ✅ BUTTONS -->
+        <div class="pd-buttons">
+          <button class="btn-black" id="btnAddCart"
+            data-id="{{ product.id }}"
+            data-name="{{ product.name }}"
+            data-brand="{{ product.brand }}"
+            data-price="{{ product.price }}"
+            data-image="{{ product.image }}">
+            Add Cart
+          </button>
+
+          <button class="btn-outline" id="btnBuyNow"
+            data-id="{{ product.id }}"
+            data-name="{{ product.name }}"
+            data-brand="{{ product.brand }}"
+            data-price="{{ product.price }}"
+            data-image="{{ product.image }}">
+            Buy Now
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="pd-tabs">
+      <div class="tab-head">
+        <button class="tab-btn active" onclick="openTab(event,'desc')">DESCRIPTION</button>
+        <button class="tab-btn" onclick="openTab(event,'info')">MORE INFORMATION</button>
+        <button class="tab-btn" onclick="openTab(event,'reviews')">REVIEWS</button>
+      </div>
+
+      <div id="desc" class="tab-body show">
+        <p>
+          {{ product.name }} adalah parfum dengan aroma premium dan tahan lama.
+          Cocok untuk daily use maupun acara formal.
+        </p>
+      </div>
+
+      <div id="info" class="tab-body">
+        <p><b>Brand:</b> {{ product.brand }}</p>
+        <p><b>Type:</b> Eau De Parfume</p>
+        <p><b>Size:</b> 100ml</p>
+      </div>
+
+      <div id="reviews" class="tab-body">
+        <p>Belum ada review.</p>
+      </div>
+    </div>
+
+    <!-- RELATED PRODUCT -->
+    <h2 class="related-title">Related Product</h2>
+
+    <div class="slider-wrapper">
+      <button class="slider-btn left" onclick="slideLeft()">❮</button>
+
+      <div class="product-slider" id="productSlider">
+        {% for p in related_products %}
+        <div class="product-card">
+          <div class="image-box">
+            <img
+              src="{{ url_for('static', filename=p.image) }}"
+              alt="{{ p.name }}"
+              onclick="window.location.href='/product/{{ p.id }}'"
+              style="cursor:pointer;" />
+          </div>
+
+          <div class="product-content">
+            <h3 class="brand">{{ p.brand }}</h3>
+            <p class="name">{{ p.name }}</p>
+            <p class="price">SAR{{ "%.2f"|format(p.price) }}</p>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <button class="slider-btn right" onclick="slideRight()">❯</button>
+    </div>
+  </div>
+
+  <script>
+    function changeImage(el) {
+      document.getElementById("mainProductImage").src = el.src;
+      document.querySelectorAll(".thumb").forEach((t) => t.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    function qtyPlus() {
+      let qty = parseInt(document.getElementById("qtyInput").value);
+      document.getElementById("qtyInput").value = qty + 1;
+    }
+
+    function qtyMinus() {
+      let qty = parseInt(document.getElementById("qtyInput").value);
+      if (qty > 1) document.getElementById("qtyInput").value = qty - 1;
+    }
+
+    function openTab(evt, tabId) {
+      document.querySelectorAll(".tab-body").forEach((t) => t.classList.remove("show"));
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("show");
+      evt.target.classList.add("active");
+    }
+
+    function slideLeft() {
+      document.getElementById("productSlider").scrollBy({ left: -500, behavior: "smooth" });
+    }
+
+    function slideRight() {
+      document.getElementById("productSlider").scrollBy({ left: 500, behavior: "smooth" });
+    }
+
+    // ✅ Add to cart reusable function
+    async function addToCartFromButton(btn) {
+      const qty = parseInt(document.getElementById("qtyInput").value);
+
+      const payload = {
+        user_id: CURRENT_USER_ID,
+        type: "cart_product",
+        product_id: btn.dataset.id,
+        name: btn.dataset.name,
+        brand: btn.dataset.brand,
+        price: btn.dataset.price,
+        image: btn.dataset.image,
+        qty: qty,
+        created_from: "product_detail"
+      };
+
+      const res = await fetch("/api/save-variant", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await res.json();
+      return data.ok;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const btnAdd = document.getElementById("btnAddCart");
+      const btnBuy = document.getElementById("btnBuyNow");
+
+      btnAdd.addEventListener("click", async () => {
+        const ok = await addToCartFromButton(btnAdd);
+        if (ok) alert("✅ Masuk ke My Variants!");
+        else alert("❌ Gagal masuk cart!");
+      });
+
+        btnBuy.addEventListener("click", () => {
+        const qty = parseInt(document.getElementById("qtyInput").value);
+        const pid = btnBuy.dataset.id;
+
+        // ✅ langsung redirect ke checkout hanya untuk produk ini
+        window.location.href = `/checkout?mode=buynow&product_id=${pid}&qty=${qty}`;
+        });
+
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>My Variants | AuraLab</title>
+
+  <!-- Font Awesome -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
+
+  <!-- CSS utama -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="perfume-decor-bg">
+
+  <!-- =========================================================
+       NAVBAR
+  ========================================================== -->
+  <nav class="navbar">
+    <div class="navbar-container">
+
+      <!-- LOGO -->
+      <div class="navbar-logo">
+        <svg class="auralab-mark" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="AuraLab mark">
+          <defs>
+            <linearGradient id="auraGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#d95997"/>
+              <stop offset="100%" stop-color="#96344b"/>
+            </linearGradient>
+          </defs>
+
+          <path fill="url(#auraGrad)" d="M30 10c10 10 18 20 18 30 0 10-8 18-18 18S12 50 12 40c0-10 8-20 18-30Z"/>
+          <circle cx="50" cy="18" r="6" fill="url(#auraGrad)"/>
+        </svg>
+
+        <span class="logo-text">AuraLab</span>
+      </div>
+
+      <!-- MENU LINKS -->
+      <ul class="navbar-links">
+        <li><a href="{{ url_for('pages_bp.home') }}"><i class="fas fa-th-large"></i> Home</a></li>
+        <li><a href="{{ url_for('pages_bp.trends_page') }}"><i class="fas fa-chart-line"></i> Trends</a></li>
+        <li>
+          <a href="{{ url_for('pages_bp.home') }}#catalog">
+            <i class="fas fa-box-open"></i> Katalog
+          </a>
+        </li>
+        <li><a href="{{ url_for('pages_bp.about_page') }}"><i class="fas fa-user-friends"></i> About Us</a></li>
+        <li><a href="{{ url_for('contact_bp.contact_page') }}"><i class="fas fa-headset"></i> Contact</a></li>
+        <li class="coming-soon">
+          <a href="#"><i class="fas fa-star"></i> Fitur Baru</a>
+          <span class="badge">Coming soon!</span>
+        </li>
+      </ul>
+
+      <!-- USER AREA -->
+      <div class="navbar-user">
+        {% if current_user.is_authenticated %}
+          <span class="navbar-username">
+            <i class="fas fa-user-circle"></i>
+            {{ current_user.full_name }}
+          </span>
+
+          <a href="{{ url_for('auth_bp.logout') }}" class="logout-btn">Logout</a>
+        {% else %}
+          <a href="{{ url_for('pages_bp.login_page') }}" class="log-in-btn">Log In</a>
+        {% endif %}
+
+        <button class="menu-toggle" id="hamburgerBtn">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+
+    </div>
+  </nav>
+
+  <!-- =========================================================
+       PAGE CONTENT
+  ========================================================== -->
+  <div class="variants-wrap">
+
+    <!-- TOP BAR -->
+    <div class="variants-topbar">
+      <div>
+        <h1 class="variants-title">My Variants</h1>
+        <p class="variants-subtitle">{{ variants|length }} varian tersimpan</p>
+      </div>
+
+      <a href="{{ url_for('pages_bp.studio_page') }}" class="btn-create">
+        <span class="btn-create-icon">+</span>
+        <span>Buat Varian Baru</span>
+        <span class="btn-create-spark"></span>
+      </a>
+    </div>
+
+    <!-- ✅ TAB FILTER DI SINI -->
+    <div class="orders-tabs variants-tabs">
+      <button class="btn-soft tab-btn active" data-tab="all">ALL</button>
+      <button class="btn-soft tab-btn" data-tab="product">🛒 Product</button>
+      <button class="btn-soft tab-btn" data-tab="custom">🎨 Kustomisasi</button>
+      <button class="btn-soft tab-btn" data-tab="trends">🔥 Trends</button>
+    </div>
+
+    <!-- TOOLBAR -->
+    <div class="variants-toolbar">
+      <div class="searchbox">
+        <span class="search-ico">⌕</span>
+        <input id="variantSearch" type="text" placeholder="Cari varian (judul)..." />
+      </div>
+
+      <div class="stats">
+        <div class="stat-chip">
+          <div class="stat-num">{{ variants|length }}</div>
+          <div class="stat-label">Varian</div>
+        </div>
+        <div class="stat-chip">
+          <div class="stat-num">Pro</div>
+          <div class="stat-label">Dashboard</div>
+        </div>
+      </div>
+    </div>
+    <!-- ✅ ACTION BAR CHECKOUT PRODUCT SELECTED -->
+<div id="productCheckoutBar" class="checkout-bar" style="display:none;">
+  <button id="btnCheckoutSelected" class="btn btn-primary">
+    ✅ Checkout Selected Product (<span id="selectedCount">0</span>)
+  </button>
+  <div class="chip" style="padding:10px 14px;">
+    Total: <b>SAR <span id="selectedTotal">0.00</span></b>
+  </div>
+</div>
+
+    {% if variants %}
+      <div class="variants-grid" id="variantsGrid">
+
+        {% for v in variants %}
+
+                {% if v.data.type == "cart_product" %}
+        <!-- ✅ CARD CART PRODUCT -->
+        <div class="vcard"
+            data-type="{{ v.data.type }}"
+            data-title="{{ (v.data.name or '')|lower }}">
+
+          <div class="vcard-top">
+            <div class="vcard-left">
+
+              <!-- ✅ CHECKBOX MULTI SELECT -->
+              <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+                <input type="checkbox"
+                      class="select-product"
+                      value="{{ v.id }}"
+                      data-price="{{ (v.data.price or 0)|float }}"
+                      data-qty="{{ (v.data.qty or 1)|int }}">
+                <span class="chip">Pilih</span>
+              </div>
+
+              <div class="vcard-title">{{ v.data.name }}</div>
+              <div class="vcard-brand">{{ v.data.brand }}</div>
+
+              {% set qty = (v.data.qty or 1) | int %}
+              {% set price = (v.data.price or 0) | float %}
+              {% set total = price * qty %}
+
+              <div class="vcard-chips">
+                <span class="chip">Qty: {{ qty }}</span>
+                <span class="chip">Harga Satuan: SAR {{ "%.2f"|format(price) }}</span>
+                <span class="chip">Total: SAR {{ "%.2f"|format(total) }}</span>
+              </div>
+            </div>
+
+            <div class="vcard-right">
+              <div class="vcard-price">SAR {{ "%.2f"|format(total) }}</div>
+
+              <button class="kebab" aria-label="menu" onclick="toggleMenu(event, 'm{{ v.id }}')">⋯</button>
+              <div class="menu" id="m{{ v.id }}">
+                <a class="menu-item" href="/product/{{ v.data.product_id }}">View</a>
+                <button class="menu-item danger btn-delete"
+                  data-id="{{ v.id }}"
+                  data-name="{{ v.data.name }}">
+                  Delete
+                </button>
+              </div>
+            </div>
+          </div>
+
+<div class="vcard-actions">
+
+  <!-- ✅ CUSTOM -->
+  {% if v.data.type == "custom" %}
+    <button class="btn btn-primary btn-custom-checkout"
+            data-variant-id="{{ v.id }}">
+      🎨 Lanjutkan Kustomisasi
+    </button>
+
+  <!-- ✅ TRENDS -->
+  {% elif v.data.type in ["cart_trends", "trends"] %}
+    <a class="btn btn-primary" href="/checkout?mode=trends_variant&id={{ v.id }}">
+      🔥 Checkout Trends
+    </a>
+
+  <!-- ✅ DEFAULT (STUDIO VARIANT) -->
+  {% else %}
+    <a class="btn btn-primary" href="{{ url_for('pages_bp.studio_page') }}?load_variant_id={{ v.id }}">
+      Edit
+    </a>
+  {% endif %}
+
+  <button class="btn btn-ghost" onclick="duplicateVariant('{{ v.id }}')">Duplicate</button>
+
+  <button class="btn btn-danger btn-delete"
+    data-id="{{ v.id }}"
+    data-name="{{ v.data.variant }}">
+    Delete
+  </button>
+</div>
+
+        </div>
+      {% else %}
+
+            <!-- ✅ CARD STUDIO VARIANT -->
+            <div class="vcard"
+                data-type="{{ v.data.type }}"
+                data-title="{{ (v.data.variant or v.data.name or '')|lower }}"
+                data-search="{{ (v.data.variant ~ ' ' ~ v.data.brand ~ ' ' ~ v.data.bottle_color ~ ' ' ~ v.data.size_ml)|lower }}">
+              <div class="vcard-top">
+                <div class="vcard-left">
+                  <div class="vcard-title">{{ v.data.variant }}</div>
+                  <div class="vcard-brand">{{ v.data.brand }}</div>
+
+                  <div class="vcard-chips">
+                    <span class="chip">{{ v.data.size_ml }} ml</span>
+                    <span class="chip">{{ v.data.bottle_color }}</span>
+                  </div>
+                </div>
+
+                <div class="vcard-right">
+                  <div class="vcard-price">{{ v.data.price }}</div>
+
+                  <button class="kebab" aria-label="menu" onclick="toggleMenu(event, 'm{{ v.id }}')">⋯</button>
+                  <div class="menu" id="m{{ v.id }}">
+                    <a class="menu-item" href="{{ url_for('pages_bp.studio_page') }}?load_variant_id={{ v.id }}">Edit</a>
+                    <button class="menu-item" onclick="duplicateVariant('{{ v.id }}')">Duplicate</button>
+
+                    <button class="menu-item danger btn-delete"
+                      data-id="{{ v.id }}"
+                      data-name="{{ v.data.variant }}">
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="vcard-actions">
+                <a class="btn btn-primary" href="{{ url_for('pages_bp.studio_page') }}?load_variant_id={{ v.id }}">Edit</a>
+                <button class="btn btn-ghost" onclick="duplicateVariant('{{ v.id }}')">Duplicate</button>
+
+                <button class="btn btn-danger btn-delete"
+                  data-id="{{ v.id }}"
+                  data-name="{{ v.data.variant }}">
+                  Delete
+                </button>
+              </div>
+            </div>
+          {% endif %}
+
+        {% endfor %}
+      </div>
+
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">📦</div>
+        <h3>Belum ada varian</h3>
+        <p>Buat varian pertama kamu agar bisa disimpan dan diedit kapan saja.</p>
+        <a href="{{ url_for('pages_bp.studio_page') }}" class="btn-create btn-create-big">
+          <span class="btn-create-icon">+</span>
+          <span>Buat Varian Baru</span>
+          <span class="btn-create-spark"></span>
+        </a>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- =========================================================
+       DELETE MODAL
+  ========================================================== -->
+  <div class="modal-overlay" id="deleteOverlay" onclick="closeDeleteModal()" style="display:none;"></div>
+
+  <div class="modal" id="deleteModal" role="dialog" aria-modal="true" style="display:none;">
+    <div class="modal-title">Hapus Varian?</div>
+    <div class="modal-desc" id="deleteDesc">Varian ini akan dihapus permanen.</div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeDeleteModal()">Batal</button>
+      <button class="btn btn-danger" id="deleteConfirmBtn">Ya, Hapus</button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       DELETE MODAL SCRIPT (FINAL)
+  ========================================================== -->
+  <script>
+    let deleteVariantId = null;
+
+    function openDeleteModal(id, name) {
+      deleteVariantId = id;
+      document.getElementById("deleteDesc").innerText =
+        `Varian "${name}" akan dihapus permanen.`;
+
+      document.getElementById("deleteOverlay").style.display = "block";
+      document.getElementById("deleteModal").style.display = "block";
+    }
+
+    function closeDeleteModal() {
+      deleteVariantId = null;
+      document.getElementById("deleteOverlay").style.display = "none";
+      document.getElementById("deleteModal").style.display = "none";
+    }
+
+ document.addEventListener("DOMContentLoaded", () => {
+
+  // ✅ bind tombol delete
+  document.querySelectorAll(".btn-delete").forEach(btn => {
+    btn.addEventListener("click", () => {
+      openDeleteModal(btn.dataset.id, btn.dataset.name);
+    });
+  });
+
+  // ✅ ELEMENTS MULTI CHECKOUT (AMAN JIKA NULL)
+  const checkoutBar = document.getElementById("productCheckoutBar");
+  const btnCheckoutSelected = document.getElementById("btnCheckoutSelected");
+  const selectedCountEl = document.getElementById("selectedCount");
+  const selectedTotalEl = document.getElementById("selectedTotal");
+
+  // ✅ SEARCH INPUT
+  const searchInput = document.getElementById("variantSearch");
+
+  // ✅ TAB BUTTONS
+  const tabBtns = document.querySelectorAll(".tab-btn");
+
+  // ✅ STATE TAB AKTIF
+  let activeTab = "all";
+
+  // ✅ Fungsi filter gabungan: TAB + SEARCH
+  function applyFilters() {
+    const keyword = (searchInput?.value || "").toLowerCase();
+
+    document.querySelectorAll(".vcard").forEach(card => {
+      const type = card.dataset.type || "";
+      const title = card.dataset.title || "";
+
+      const isProduct = type === "cart_product";
+      const isTrends = (type === "trends" || type === "cart_trends" || type === "trends_variant");
+      const isCustom = (!isProduct && !isTrends);
+
+      // ✅ Filter TAB
+      let tabMatch = true;
+      if (activeTab === "product") tabMatch = isProduct;
+      else if (activeTab === "trends") tabMatch = isTrends;
+      else if (activeTab === "custom") tabMatch = isCustom;
+
+      // ✅ Filter SEARCH (berdasarkan title)
+      const searchMatch = title.includes(keyword);
+
+      // ✅ tampilkan jika keduanya match
+      card.style.display = (tabMatch && searchMatch) ? "" : "none";
+    });
+
+    // ✅ Bar checkout hanya tampil saat tab product
+    if (checkoutBar) {
+      checkoutBar.style.display = (activeTab === "product") ? "flex" : "none";
+    }
+  }
+
+  // ✅ Search event
+  if (searchInput) {
+    searchInput.addEventListener("input", applyFilters);
+  }
+
+  // ✅ Tab event
+  tabBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      tabBtns.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+
+      activeTab = btn.dataset.tab || "all";
+
+      // ✅ reset checkbox kalau pindah tab selain product
+      if (activeTab !== "product") {
+        document.querySelectorAll(".select-product").forEach(cb => cb.checked = false);
+        if (checkoutBar) checkoutBar.style.display = "none";
+      }
+
+      applyFilters();
+      updateSelectedUI(); // update total
+    });
+  });
+
+  // ✅ MULTI SELECT PRODUCT CHECKOUT
+  function updateSelectedUI() {
+    if (!checkoutBar || !selectedCountEl || !selectedTotalEl) return;
+
+    const selected = [...document.querySelectorAll(".select-product:checked")];
+
+    if (selected.length === 0) {
+      if (activeTab === "product") checkoutBar.style.display = "none";
+      return;
+    }
+
+    if (activeTab === "product") checkoutBar.style.display = "flex";
+    selectedCountEl.innerText = selected.length;
+
+    let total = 0;
+    selected.forEach(cb => {
+      const price = parseFloat(cb.dataset.price || "0");
+      const qty = parseInt(cb.dataset.qty || "1");
+      total += price * qty;
+    });
+
+    selectedTotalEl.innerText = total.toFixed(2);
+  }
+
+  // checkbox change
+  document.querySelectorAll(".select-product").forEach(cb => {
+    cb.addEventListener("change", () => {
+      updateSelectedUI();
+    });
+  });
+
+  // tombol checkout selected
+  if (btnCheckoutSelected) {
+    btnCheckoutSelected.addEventListener("click", () => {
+      const selectedIds = [...document.querySelectorAll(".select-product:checked")]
+        .map(cb => cb.value);
+
+      if (selectedIds.length === 0) {
+        alert("Pilih minimal 1 product untuk checkout.");
+        return;
+      }
+
+      window.location.href = `/checkout?mode=variants&ids=${selectedIds.join(",")}`;
+    });
+  }
+  // ✅ CUSTOM CHECKOUT → simpan draft dan redirect ke studio
+document.querySelectorAll(".btn-custom-checkout").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const data = JSON.parse(btn.dataset.variant);
+    localStorage.setItem("customDraft", JSON.stringify(data));
+    window.location.href = "/studio";
+  });
+});
+  // ✅ CUSTOM CHECKOUT → lanjutkan ke studio dengan variant yg sama
+  document.querySelectorAll(".btn-custom-checkout").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const vid = btn.dataset.variantId;
+      if (!vid) return;
+
+      // redirect ke studio dengan load variant
+      window.location.href = `/studio?load_variant_id=${vid}`;
+    });
+  });
+
+  // ✅ confirm delete
+  document.getElementById("deleteConfirmBtn").addEventListener("click", async () => {
+    if (!deleteVariantId) return;
+
+    try {
+      const res = await fetch(`/variants/${deleteVariantId}/delete`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" }
+      });
+
+      const data = await res.json();
+      if (data.ok) {
+        closeDeleteModal();
+        window.location.reload();
+      } else {
+        alert("❌ Gagal hapus: " + (data.message || "Unknown error"));
+      }
+    } catch (err) {
+      console.error(err);
+      alert("❌ Error koneksi server");
+    }
+  });
+
+  // ✅ apply filters awal
+  applyFilters();
+});
+
+  </script>
+
+  <!-- JS utama project kamu -->
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AuraLab - Trends Collection</title>
+
+    <!-- CSS utama -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+
+    <!-- Tailwind + icon (biar konsisten sama index) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
+    />
+
+    <!-- Tailwind config (sama kayak index) -->
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              "primary-color": "#c53211",
+              "secondary-gray": "#2e3830",
+              "light-bg": "#e6dbc9",
+            },
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+              serif: ["Poppins", "serif"],
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+
+  <body
+    class="trends-page perfume-decor-bg"
+    style="
+      background: linear-gradient(
+        #c53211 0%,
+        #e6dbc9 30%,
+        #e6dbc9 70%,
+        #c53211 100%
+      );
+    "
+  >
+  <!-- =========================================================
+     NAVBAR
+========================================================== -->
+<nav class="navbar">
+  <div class="navbar-container">
+
+    <!-- LOGO -->
+    <!-- LOGO -->
+<div class="navbar-logo">
+  <svg class="auralab-mark" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="AuraLab mark">
+    <defs>
+      <linearGradient id="auraGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#d95997"/>
+        <stop offset="100%" stop-color="#96344b"/>
+      </linearGradient>
+    </defs>
+
+    <!-- main droplet/leaf -->
+    <path fill="url(#auraGrad)" d="M30 10c10 10 18 20 18 30 0 10-8 18-18 18S12 50 12 40c0-10 8-20 18-30Z"/>
+    <!-- small accent dot -->
+    <circle cx="50" cy="18" r="6" fill="url(#auraGrad)"/>
+  </svg>
+
+  <span class="logo-text">AuraLab</span>
+</div>
+
+    <!-- MENU LINKS -->
+    <ul class="navbar-links">
+      <li>
+        <a href="{{ url_for('pages_bp.home') }}"><i class="fas fa-th-large"></i> Home</a>
+      </li>
+      <li>
+        <a href="{{ url_for('pages_bp.trends_page') }}"><i class="fas fa-chart-line"></i> Trends</a>
+      </li>
+      <li>
+        <a href="{{ url_for('pages_bp.home') }}#catalog"><i class="fas fa-box-open"></i> Katalog</a>
+      </li>
+      <li>
+        <a href="{{ url_for('pages_bp.about_page') }}">
+          <i class="fas fa-user-friends"></i> About Us
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('contact_bp.contact_page') }}"><i class="fas fa-headset"></i> Contact</a>
+      </li>
+      <li class="coming-soon">
+        <a href="#"><i class="fas fa-star"></i> Fitur Baru</a>
+        <span class="badge">Coming soon!</span>
+      </li>
+    </ul>
+
+    <!-- USER AREA -->
+    <div class="navbar-user">
+      {% if current_user.is_authenticated %}
+        <span class="navbar-username">
+          <i class="fas fa-user-circle"></i>
+          {{ current_user.full_name }}
+        </span>
+
+        <a href="{{ url_for('auth_bp.logout') }}" class="logout-btn">
+          Logout
+        </a>
+      {% else %}
+        <a href="{{ url_for('pages_bp.login_page') }}" class="log-in-btn">Log In</a>
+      {% endif %}
+
+      <!-- HAMBURGER -->
+      <button class="menu-toggle" id="hamburgerBtn">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+
+  </div>
+</nav>
+<!-- =========================================================
+     HAMBURGER DROPDOWN
+========================================================== -->
+<div class="hamburger-dropdown" id="hamburgerMenu">
+
+  <a href="https://wa.me/NOMORWHATSAPPANDA" target="_blank">
+    Mulai Konsultasi <i class="fab fa-whatsapp"></i>
+  </a>
+
+  {% if current_user.is_authenticated %}
+    <a href="{{ url_for('orders_bp.order_history_page') }}" class="navbar-link font-bold">🧾Riwayat</a>
+    <a href="{{ url_for('orders_bp.my_orders_page') }}">🛒 My Orders</a>
+    <a href="{{ url_for('variants_bp.my_variants_page') }}">📦 My Variants</a>
+
+    {% if current_user.role == "ADMIN" %}
+      <a href="{{ url_for('admin_bp.admin_orders_page') }}">Admin Panel</a>
+    {% endif %}
+  {% endif %}
+
+</div>
+
+    <!-- =========================================================
+         PAGE TITLE
+    ========================================================== -->
+    <h2
+      class="text-center mt-[60px] text-[38px] tracking-[3px] font-semibold text-secondary-gray"
+    >
+      OUR TRENDS COLLECTION
+    </h2>
+
+    <!-- =========================================================
+         TREND CARD 1
+    ========================================================== -->
+    <div class="trend-card product-showcase">
+      <header class="mb-10 text-left">
+        <h1 class="font-serif text-[32px] font-semibold">
+          VICTORIA'S SECRET <span class="font-light">BEAUTY</span>
+        </h1>
+
+        <nav class="trend-tabs mt-4 flex gap-[45px] text-[14px] tracking-[1px]">
+          <span class="tab active" onclick="switchTrendTab('fine')"
+            >FINE FRAGRANCE</span
+          >
+          <span class="tab" onclick="switchTrendTab('mist')"
+            >MIST & BODY</span
+          >
+          <span class="tab" onclick="switchTrendTab('special')"
+            >SPECIAL PRICE</span
+          >
+        </nav>
+      </header>
+
+      <section class="trend-product-item variant-1">
+        <div class="product-image-area">
+          <img
+            src="{{ url_for('static', filename='images/love_perfume_1.png') }}"
+            alt="Love Perfume 1"
+            class="main-product-img"
+          />
+        </div>
+
+        <div class="product-details-area">
+          <button
+            class="add-to-cart-btn"
+            data-brand="Victoria's Secret"
+            data-variant="LOVE"
+            data-product="Victoria's Secret LOVE"
+            data-type="Eau de Parfum"
+            data-size="50"
+            data-fragrance-type="Fresh"
+            data-notes="Fresh Juniper, Apricot Blush, Boyfriend Tee"
+          >
+            ADD TO CART
+          </button>
+
+
+
+
+          <p class="product-desc">
+            Eau de Parfum is our most concentrated, pure version of the
+            fragrance.<br />
+            Fragrance type: Fresh<br />
+            Notes: Fresh Juniper, Apricot Blush, Boyfriend Tee.<br />
+            50 ml / 1.7 fl oz — Domestic
+          </p>
+      </section>
+
+      <div class="category-tabs">
+        <span class="tab trend-cat active" onclick="switchTrend('love')">LOVE</span> /
+        <span class="tab trend-cat" onclick="switchTrend('bombshell')">BOMBSHELL</span> /
+        <span class="tab trend-cat" onclick="switchTrend('verysexy')">VERY SEXY</span>
+      </div>
+
+    <!-- =========================================================
+         TREND CARD 2
+    ========================================================== -->
+    <div class="trend-card product-showcase">
+      <section class="trend-product-item variant-2">
+        <div class="product-image-area-v2 two-img">
+          <!-- <img
+            src="{{ url_for('static', filename='images/love_perfume_3.png') }}"
+            alt="Love Perfume Box"
+            class="secondary-product-img-box"
+          /> -->
+          <img
+            src="{{ url_for('static', filename='images/love_perfume_2.png') }}"
+            alt="Love Perfume 2"
+            class="secondary-product-img-bottle"
+          />
+        </div>
+
+        <div class="product-details-area-v2">
+          <p class="product-desc-large mt-10">
+            Love’s iconic signature comes from the “Boyfriend Tee” accord. A
+            soft, sexy mix of spun cotton and men's fragrance.
+          </p>
+      </section>
+
+<div class="category-tabs">
+  <span class="tab trend-cat active" onclick="switchTrend('love')">LOVE</span> /
+  <span class="tab trend-cat" onclick="switchTrend('bombshell')">BOMBSHELL</span> /
+  <span class="tab trend-cat" onclick="switchTrend('verysexy')">VERY SEXY</span>
+</div>
+
+
+    <!-- =========================================================
+         TREND CARD 3 (SLIDER)
+    ========================================================== -->
+    <div class="trend-card product-showcase">
+      <section class="trend-product-item variant-3">
+        <!-- slider images -->
+        <div class="product-image-area-v3">
+          <div class="trend-slider">
+            <img class="active" src="{{ url_for('static', filename='images/love_perfume_1.png') }}" alt="Love 1" />
+            <img src="{{ url_for('static', filename='images/love_perfume_2.png') }}" alt="Love 2" />
+            <img src="{{ url_for('static', filename='images/love_perfume_3.png') }}" alt="Love 3" />
+          </div>
+
+        <!-- text -->
+        <div class="product-details-area-v3">
+          <p class="product-desc-large mt-10">
+            A sparkling blend of Juniper Berries, Apricot Blush & Cotton —
+            capturing warmth & romance in one fragrance.
+          </p>
+      </section>
+<div class="category-tabs">
+  <span class="tab trend-cat active" onclick="switchTrend('love')">LOVE</span> /
+  <span class="tab trend-cat" onclick="switchTrend('bombshell')">BOMBSHELL</span> /
+  <span class="tab trend-cat" onclick="switchTrend('verysexy')">VERY SEXY</span>
+</div>
+
+    </div>
+    <footer
+      class="text-center mt-6 mb-8 text-secondary-gray text-xs tracking-[3px]"
+    >
+      CYOPHITE STUDIO
+    </footer>
+
+    <!-- JS utama (untuk navbar + trend slider) -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  </body>
+</html>

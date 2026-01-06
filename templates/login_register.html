@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AuraLab - Buat Akun / Masuk</title>
+
+    <!-- CSS utama -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+
+    <!-- Tailwind + Lucide -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Tailwind config (tetap, cuma dirapihin) -->
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+            "primary-color": "#96344b",
+            "secondary-gray": "#82685c",
+            "light-bg": "#f4ece9",
+            "button-teal": "#96344b",
+            "button-teal-hover": "#d95997",
+            },
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+              serif: ["Poppins", "serif"],
+            },
+          },
+        },
+      };
+    </script>
+
+    <!-- CSS khusus halaman ini (dirapihin, tidak ubah tampilan) -->
+    <style>
+      body {
+        background-color: #e6dbc9;
+      }
+
+      .auth-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+      }
+
+      .auth-card {
+        display: flex;
+        width: 100%;
+        max-width: 1100px;
+        border-radius: 1.5rem;
+        overflow: hidden;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+        min-height: 650px;
+      }
+
+      .left-panel {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2.5rem;
+  color: #ffffff;
+
+  background-image:
+    radial-gradient(
+      circle at 30% 30%,
+      rgba(255,255,255,0.25),
+      transparent 60%
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(0,0,0,0.35),
+      rgba(0,0,0,0.35)
+    ),
+    url("{{ url_for('static', filename='images/auralab-hero.png') }}");
+
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+      }
+
+      .left-panel .logo {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #37474f;
+        line-height: 0.8;
+      }
+
+      .right-panel {
+        flex: 1;
+        background-color: white;
+        padding: 2.5rem 3.5rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        position: relative;
+      }
+
+      .input-field-custom {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 1px solid #e0e0e0;
+        border-radius: 0.5rem;
+        transition: all 0.2s;
+        font-size: 0.95rem;
+      }
+
+      .input-field-custom:focus {
+        border-color: #96344b;
+        box-shadow: 0 0 0 2px rgba(150, 52, 75, 0.25);
+        outline: none;
+      }
+
+      .btn-social {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.75rem 1rem;
+        border-radius: 0.5rem;
+        font-weight: 600;
+        transition: all 0.2s;
+        border: 1px solid #e0e0e0;
+        background: white;
+      }
+
+      .btn-social.google {
+        color: #4285f4;
+      }
+      .btn-social.google:hover {
+        background: #f8f8f8;
+        border-color: #4285f4;
+      }
+
+      .btn-social.facebook {
+        color: #1877f2;
+      }
+      .btn-social.facebook:hover {
+        background: #f8f8f8;
+        border-color: #2e3830;
+      }
+
+      .btn-create-account {
+        background-color: #96344b;
+        color: white;
+        padding: 0.75rem 1rem;
+        border-radius: 0.5rem;
+        font-weight: 600;
+        transition: all 0.2s;
+        display: block;
+        width: 100%;
+      }
+
+      .btn-create-account:hover {
+        background-color: #d95997;
+      }
+
+      @media (max-width: 900px) {
+        .auth-card {
+          flex-direction: column;
+          min-height: auto;
+        }
+
+        .left-panel {
+          min-height: 250px;
+          padding: 1.5rem;
+          justify-content: flex-start;
+        }
+
+        .left-panel .illustration-text {
+          margin-top: 1rem;
+          text-align: center;
+        }
+
+        .right-panel {
+          padding: 2rem;
+        }
+
+        #language-switcher {
+          position: static;
+          text-align: right;
+          margin-bottom: 1.5rem;
+        }
+      }
+
+/* =========================
+   3D PERFUME LOGIN HERO
+========================= */
+.perfume-3d-img{
+  width: 100%;
+  max-width: 360px;
+  max-height: 420px;
+  object-fit: contain;
+
+  /* depth & premium look */
+  filter:
+    drop-shadow(0 30px 45px rgba(0,0,0,0.35))
+    drop-shadow(0 0 28px rgba(255,255,255,0.18));
+
+  transform: translateY(0);
+  transition: transform .4s ease, filter .4s ease;
+}
+
+.perfume-3d-img:hover{
+  transform: translateY(-8px);
+  filter:
+    drop-shadow(0 45px 65px rgba(0,0,0,0.45))
+    drop-shadow(0 0 36px rgba(255,255,255,0.25));
+}
+
+/* Mobile */
+@media (max-width: 900px){
+  .perfume-3d-img{
+    max-width: 240px;
+    max-height: 280px;
+    transform: none;
+  }
+}
+
+
+    </style>
+  </head>
+
+  <body>
+    <div class="auth-container">
+      <div class="auth-card">
+        <!-- ================= LEFT PANEL ================= -->
+        <div class="left-panel md:flex-row flex-col items-start md:items-center">
+          <div class="logo"></div>
+
+          <div
+            class="illustration-content flex flex-col items-center justify-center flex-grow py-8 md:py-0"
+          >
+          </div>
+        </div>
+
+
+        <!-- ================= RIGHT PANEL ================= -->
+        <div class="right-panel">
+          <!-- ===== Language Switcher ===== -->
+          <div
+            id="language-switcher"
+            class="absolute top-6 right-8 text-sm text-secondary-gray"
+          >
+            <button
+              id="lang-button"
+              class="flex items-center p-2 rounded-md hover:bg-gray-100 transition duration-150"
+              type="button"
+            >
+              <span id="current-lang" class="mr-1 font-semibold"
+                >Bahasa Indonesia</span
+              >
+              <i data-lucide="chevron-down" class="w-4 h-4"></i>
+            </button>
+
+            <div
+              id="lang-menu"
+              class="absolute right-0 mt-2 w-40 bg-white border border-gray-200 rounded-lg shadow-lg z-10 hidden"
+            >
+              <a
+                href="#"
+                data-lang="id"
+                class="lang-option block px-4 py-2 hover:bg-primary-color hover:text-white transition duration-150 text-gray-800"
+                >Bahasa Indonesia</a
+              >
+              <a
+                href="#"
+                data-lang="en"
+                class="lang-option block px-4 py-2 hover:bg-primary-color hover:text-white transition duration-150 text-gray-800"
+                >English (UK)</a
+              >
+            </div>
+          </div>
+
+          <!-- ================= REGISTER SECTION ================= -->
+          <div id="register-section">
+            <h2
+              class="text-3xl font-serif font-bold text-center mb-8 text-gray-800"
+            >
+              Create Account
+            </h2>
+
+            <div class="flex space-x-4 mb-6">
+              <button type="button" class="btn-social google flex-1">
+                <i data-lucide="search" class="w-5 h-5 mr-2"></i>
+                Sign up with Google
+              </button>
+              <button type="button" class="btn-social facebook flex-1">
+                <i data-lucide="facebook" class="w-5 h-5 mr-2"></i>
+                Sign up with Facebook
+              </button>
+            </div>
+
+            <div class="flex items-center justify-center my-6">
+              <span class="block h-px bg-gray-200 flex-grow"></span>
+              <span class="px-4 text-gray-400 text-sm">- OR -</span>
+              <span class="block h-px bg-gray-200 flex-grow"></span>
+            </div>
+
+            <form id="register-form-actual" action="{{ url_for('auth_bp.register') }}" method="POST">
+              <div class="mb-4">
+                <input
+                  type="text"
+                  id="reg-full-name"
+                  name="full_name"
+                  class="input-field-custom"
+                  placeholder="Full Name"
+                  required
+                />
+              </div>
+
+              <div class="mb-4">
+                <input
+                  type="text"
+                  id="reg-company-name"
+                  name="company_name"
+                  class="input-field-custom"
+                  placeholder="Nama Perusahaan"
+                  required
+                />
+              </div>
+
+              <div class="mb-4">
+                <input
+                  type="tel"
+                  id="reg-phone-number"
+                  name="phone_number"
+                  class="input-field-custom"
+                  placeholder="Nomor HP (Contoh: 0812xxxxxx)"
+                  required
+                />
+              </div>
+
+              <div class="mb-4">
+                <input
+                  type="email"
+                  id="reg-email-address"
+                  name="email"
+                  class="input-field-custom"
+                  placeholder="Email Address"
+                  required
+                />
+              </div>
+
+              <!-- Password -->
+              <div class="mb-4">
+                <div class="relative">
+                  <input
+                    type="password"
+                    id="reg-password"
+                    name="password"
+                    class="input-field-custom pr-10"
+                    placeholder="Password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    data-target="reg-password"
+                    class="toggle-password absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition duration-150"
+                  >
+                    <i data-lucide="eye" class="w-5 h-5"></i>
+                  </button>
+                </div>
+
+                <!-- Password feedback -->
+                <div
+                  id="password-feedback"
+                  class="mt-2 p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs hidden text-left"
+                >
+                  <p class="font-semibold mb-1 text-blue-700">
+                    Password Requirements:
+                  </p>
+                  <ul id="password-requirements" class="space-y-1">
+                    <li id="req-length" class="text-red-500 flex items-center">
+                      <i data-lucide="x" class="w-3 h-3 mr-2"></i>
+                      Min. 8 characters
+                    </li>
+                    <li id="req-uppercase" class="text-red-500 flex items-center">
+                      <i data-lucide="x" class="w-3 h-3 mr-2"></i>
+                      Uppercase letter (A-Z)
+                    </li>
+                    <li id="req-lowercase" class="text-red-500 flex items-center">
+                      <i data-lucide="x" class="w-3 h-3 mr-2"></i>
+                      Lowercase letter (a-z)
+                    </li>
+                    <li id="req-number" class="text-red-500 flex items-center">
+                      <i data-lucide="x" class="w-3 h-3 mr-2"></i>
+                      Number (0-9)
+                    </li>
+                    <li id="req-symbol" class="text-red-500 flex items-center">
+                      <i data-lucide="x" class="w-3 h-3 mr-2"></i>
+                      Symbol (!@#$...)
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <!-- Confirm password -->
+              <div class="mb-6">
+                <div class="relative">
+                  <input
+                    type="password"
+                    id="reg-confirm-password"
+                    name="confirm_password"
+                    class="input-field-custom pr-10"
+                    placeholder="Konfirmasi Kata Sandi"
+                    required
+                  />
+                  <button
+                    type="button"
+                    data-target="reg-confirm-password"
+                    class="toggle-password absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition duration-150"
+                  >
+                    <i data-lucide="eye" class="w-5 h-5"></i>
+                  </button>
+                </div>
+                <p id="match-feedback" class="text-xs text-red-500 mt-2 hidden">
+                  Kata sandi tidak cocok. Silakan periksa kembali.
+                </p>
+              </div>
+
+              <button
+                type="submit"
+                class="btn-create-account flex items-center justify-center"
+              >
+                Create Account
+              </button>
+            </form>
+
+            <p class="text-center text-sm text-gray-500 mt-6">
+              Already have an account?
+              <a
+                href="#"
+                id="show-login-section"
+                class="font-bold text-button-teal hover:text-button-teal-hover"
+                >Log in</a
+              >
+            </p>
+          </div>
+          
+          <!-- ================= LOGIN SECTION ================= -->
+          <div id="login-section" class="hidden">
+            <h2
+              class="text-3xl font-serif font-bold text-center mb-8 text-gray-800"
+            >
+              Welcome Back!
+            </h2>
+
+            <div class="flex space-x-4 mb-6">
+              <button type="button" class="btn-social google flex-1">
+                <i data-lucide="search" class="w-5 h-5 mr-2"></i>
+                Login with Google
+              </button>
+              <button type="button" class="btn-social facebook flex-1">
+                <i data-lucide="facebook" class="w-5 h-5 mr-2"></i>
+                Login with Facebook
+              </button>
+            </div>
+
+            <div class="flex items-center justify-center my-6">
+              <span class="block h-px bg-gray-200 flex-grow"></span>
+              <span class="px-4 text-gray-400 text-sm">- OR -</span>
+              <span class="block h-px bg-gray-200 flex-grow"></span>
+            </div>
+
+            <form id="login-form-actual" action="{{ url_for('auth_bp.login') }}" method="POST">
+              <div class="mb-4">
+                <input
+                  type="email"
+                  id="login-email-address"
+                  name="email"
+                  class="input-field-custom"
+                  placeholder="Email Address"
+                  required
+                />
+              </div>
+
+              <div class="mb-4">
+                <div class="relative">
+                  <input
+                    type="password"
+                    id="login-password"
+                    name="password"
+                    class="input-field-custom pr-10"
+                    placeholder="Password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    data-target="login-password"
+                    class="toggle-password absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition duration-150"
+                  >
+                    <i data-lucide="eye" class="w-5 h-5"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="text-right mb-6">
+                <a
+                  href="{{ url_for('pages_bp.forgot_page') }}"
+                  class="text-sm font-medium text-button-teal hover:text-button-teal-hover"
+                  >Forgot Password?</a
+                >
+              </div>
+
+              <button
+                type="submit"
+                class="btn-create-account flex items-center justify-center"
+              >
+                Login
+              </button>
+            </form>
+
+            <p class="text-center text-sm text-gray-500 mt-6">
+              Don't have an account?
+              <a
+                href="#"
+                id="show-register-section"
+                class="font-bold text-button-teal hover:text-button-teal-hover"
+                >Sign up</a
+              >
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+<div class="text-center mt-4">
+
+
+    <!-- =========================
+         JAVASCRIPT (dirapihin)
+    ========================== -->
+    <script>
+      // =========================================================
+      // 0) ICON INIT (cukup sekali)
+      // =========================================================
+      lucide.createIcons();
+
+      // =========================================================
+      // 1) TOGGLE LOGIN / REGISTER
+      // =========================================================
+      const registerSection = document.getElementById("register-section");
+      const loginSection = document.getElementById("login-section");
+      const showLoginLink = document.getElementById("show-login-section");
+      const showRegisterLink = document.getElementById("show-register-section");
+
+      showLoginLink?.addEventListener("click", (e) => {
+        e.preventDefault();
+        registerSection.classList.add("hidden");
+        loginSection.classList.remove("hidden");
+
+        document.getElementById("register-form-actual")?.reset();
+        document.getElementById("password-feedback")?.classList.add("hidden");
+        document.getElementById("match-feedback")?.classList.add("hidden");
+
+        const confirmField = document.getElementById("reg-confirm-password");
+        confirmField?.classList.remove("border-red-500", "border-green-500");
+      });
+
+      showRegisterLink?.addEventListener("click", (e) => {
+        e.preventDefault();
+        loginSection.classList.add("hidden");
+        registerSection.classList.remove("hidden");
+
+        document.getElementById("login-form-actual")?.reset();
+      });
+
+      // =========================================================
+      // 2) SHOW / HIDE PASSWORD
+      // =========================================================
+      document.querySelectorAll(".toggle-password").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-target");
+          const input = document.getElementById(targetId);
+          if (!input) return;
+
+          input.type = input.type === "password" ? "text" : "password";
+
+          const icon = btn.querySelector("svg");
+          if (icon) {
+            icon.setAttribute(
+              "data-lucide",
+              input.type === "password" ? "eye" : "eye-off"
+            );
+            lucide.createIcons();
+          }
+        });
+      });
+
+      // =========================================================
+      // 3) PASSWORD STRENGTH + MATCH (REGISTER)
+      // =========================================================
+      const regPasswordField = document.getElementById("reg-password");
+      const regConfirmField = document.getElementById("reg-confirm-password");
+      const passwordFeedback = document.getElementById("password-feedback");
+      const matchFeedback = document.getElementById("match-feedback");
+
+      const passwordRequirements = [
+        { id: "req-length", regex: /.{8,}/ },
+        { id: "req-uppercase", regex: /[A-Z]/ },
+        { id: "req-lowercase", regex: /[a-z]/ },
+        { id: "req-number", regex: /[0-9]/ },
+        {
+          id: "req-symbol",
+          regex: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/,
+        },
+      ];
+
+      function checkRegPasswordStrength() {
+        if (!regPasswordField || !passwordFeedback) return false;
+
+        const password = regPasswordField.value;
+        let isValid = true;
+
+        if (password.length > 0) passwordFeedback.classList.remove("hidden");
+        else {
+          passwordFeedback.classList.add("hidden");
+          return false;
+        }
+
+        passwordRequirements.forEach((req) => {
+          const item = document.getElementById(req.id);
+          if (!item) return;
+
+          const icon = item.querySelector("svg");
+          const ok = req.regex.test(password);
+
+          item.classList.toggle("text-green-500", ok);
+          item.classList.toggle("text-red-500", !ok);
+
+          if (icon) icon.setAttribute("data-lucide", ok ? "check" : "x");
+          if (!ok) isValid = false;
+        });
+
+        lucide.createIcons();
+        return isValid;
+      }
+
+      function checkPasswordMatch() {
+        if (!regPasswordField || !regConfirmField || !matchFeedback) return true;
+
+        const isMatching =
+          regPasswordField.value === regConfirmField.value &&
+          regConfirmField.value.length > 0;
+
+        const hasConfirm = regConfirmField.value.length > 0;
+
+        matchFeedback.classList.toggle("hidden", !hasConfirm || isMatching);
+        regConfirmField.classList.toggle("border-red-500", hasConfirm && !isMatching);
+        regConfirmField.classList.toggle("border-green-500", isMatching);
+
+        return !hasConfirm || isMatching;
+      }
+
+      regPasswordField?.addEventListener("input", () => {
+        checkRegPasswordStrength();
+        checkPasswordMatch();
+      });
+      regConfirmField?.addEventListener("input", checkPasswordMatch);
+
+      document
+        .getElementById("register-form-actual")
+        ?.addEventListener("submit", (e) => {
+          const strong = checkRegPasswordStrength();
+          const match = checkPasswordMatch();
+          if (!strong || !match) {
+            e.preventDefault();
+            registerSection.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+
+      // =========================================================
+      // 4) TRANSLATIONS (tetap sama, cuma dirapihin pemanggilannya)
+      // =========================================================
+      const translations = {
+        en: {
+          title_register: "Create Account",
+          title_login: "Welcome Back!",
+          or_separator: "- OR -",
+          ph_full_name: "Full Name",
+          ph_company_name: "Company Name",
+          ph_phone_number: "Phone Number (e.g., 0812xxxxxx)",
+          ph_email: "Email Address",
+          ph_password: "Password",
+          ph_confirm_password: "Confirm Password",
+          btn_create: "Create Account",
+          btn_login: "Login",
+          link_forgot: "Forgot Password?",
+          link_no_account: "Don't have an account? Sign up",
+          link_has_account: "Already have an account? Log in",
+          social_signup_google: "Sign up with Google",
+          social_signup_facebook: "Sign up with Facebook",
+          social_login_google: "Login with Google",
+          social_login_facebook: "Login with Facebook",
+          req_title: "Password Requirements:",
+          req_length: "Min. 8 characters",
+          req_uppercase: "Uppercase letter (A-Z)",
+          req_lowercase: "Lowercase letter (a-z)",
+          req_number: "Number (0-9)",
+          req_symbol: "Symbol (!@#$...)",
+          req_match_error: "Passwords do not match. Please check again.",
+          lang_label_id: "Bahasa Indonesia",
+          lang_label_en: "English (UK)",
+          illustration_text: "Find unique fragrances for your brand.",
+        },
+        id: {
+          title_register: "Buat Akun",
+          title_login: "Selamat Datang Kembali!",
+          or_separator: "- ATAU -",
+          ph_full_name: "Nama Lengkap",
+          ph_company_name: "Nama Perusahaan",
+          ph_phone_number: "Nomor HP (Contoh: 0812xxxxxx)",
+          ph_email: "Alamat Email",
+          ph_password: "Kata Sandi",
+          ph_confirm_password: "Konfirmasi Kata Sandi",
+          btn_create: "Buat Akun",
+          btn_login: "Masuk",
+          link_forgot: "Lupa Kata Sandi?",
+          link_no_account: "Belum punya akun? Daftar",
+          link_has_account: "Sudah punya akun? Masuk",
+          social_signup_google: "Daftar dengan Google",
+          social_signup_facebook: "Daftar dengan Facebook",
+          social_login_google: "Masuk dengan Google",
+          social_login_facebook: "Masuk dengan Facebook",
+          req_title: "Persyaratan Kata Sandi:",
+          req_length: "Minimal 8 karakter",
+          req_uppercase: "Huruf besar (A-Z)",
+          req_lowercase: "Huruf kecil (a-z)",
+          req_number: "Angka (0-9)",
+          req_symbol: "Simbol (!@#$...)",
+          req_match_error: "Kata sandi tidak cocok. Silakan periksa kembali.",
+          lang_label_id: "Bahasa Indonesia",
+          lang_label_en: "English (UK)",
+          illustration_text: "Temukan wewangian unik untuk merek Anda.",
+        },
+      };
+
+      function setLanguage(lang) {
+        const t = translations[lang];
+        if (!t) return;
+
+        // Titles
+        document.querySelector("#register-section h2").textContent = t.title_register;
+        document.querySelector("#login-section h2").textContent = t.title_login;
+
+        // Placeholders
+        document.getElementById("reg-full-name").placeholder = t.ph_full_name;
+        document.getElementById("reg-company-name").placeholder = t.ph_company_name;
+        document.getElementById("reg-phone-number").placeholder = t.ph_phone_number;
+        document.getElementById("reg-email-address").placeholder = t.ph_email;
+        document.getElementById("reg-password").placeholder = t.ph_password;
+        document.getElementById("reg-confirm-password").placeholder =
+          t.ph_confirm_password;
+
+        document.getElementById("login-email-address").placeholder = t.ph_email;
+        document.getElementById("login-password").placeholder = t.ph_password;
+
+        // Buttons
+        document.querySelector("#register-form-actual button[type='submit']").textContent =
+          t.btn_create;
+        document.querySelector("#login-form-actual button[type='submit']").textContent =
+          t.btn_login;
+
+        // Links
+        document.querySelector("#login-section a.text-sm").textContent = t.link_forgot;
+
+        const regP = document.querySelector("#register-section p.text-center");
+        const regA = document.querySelector("#register-section p.text-center a");
+        regP.childNodes[0].nodeValue = t.link_has_account.split("?")[0].trim() + "? ";
+        regA.textContent = t.link_has_account.split("?")[1].trim();
+
+        const logP = document.querySelector("#login-section p.text-center");
+        const logA = document.querySelector("#login-section p.text-center a");
+        logP.childNodes[0].nodeValue = t.link_no_account.split("?")[0].trim() + "? ";
+        logA.textContent = t.link_no_account.split("?")[1].trim();
+
+        // Social buttons
+        document.querySelectorAll(".btn-social.google").forEach((btn) => {
+          const isRegister = btn.closest("#register-section");
+          btn.innerHTML = `<i data-lucide="search" class="w-5 h-5 mr-2"></i> ${
+            isRegister ? t.social_signup_google : t.social_login_google
+          }`;
+        });
+
+        document.querySelectorAll(".btn-social.facebook").forEach((btn) => {
+          const isRegister = btn.closest("#register-section");
+          btn.innerHTML = `<i data-lucide="facebook" class="w-5 h-5 mr-2"></i> ${
+            isRegister ? t.social_signup_facebook : t.social_login_facebook
+          }`;
+        });
+
+        // Password requirements text
+        document.querySelector("#password-feedback p.font-semibold").textContent =
+          t.req_title;
+
+        document.getElementById("req-length").childNodes[1].nodeValue =
+          " " + t.req_length;
+        document.getElementById("req-uppercase").childNodes[1].nodeValue =
+          " " + t.req_uppercase;
+        document.getElementById("req-lowercase").childNodes[1].nodeValue =
+          " " + t.req_lowercase;
+        document.getElementById("req-number").childNodes[1].nodeValue =
+          " " + t.req_number;
+        document.getElementById("req-symbol").childNodes[1].nodeValue =
+          " " + t.req_symbol;
+
+        document.getElementById("match-feedback").textContent = t.req_match_error;
+
+        // OR separator (dua section)
+        document
+          .querySelectorAll(".flex.items-center.justify-center.my-6 span.px-4")
+          .forEach((sep) => (sep.textContent = t.or_separator));
+
+        // Lang + illustration text
+        document.getElementById("current-lang").textContent =
+          t[`lang_label_${lang}`];
+        document.querySelector(".illustration-text").textContent =
+          t.illustration_text;
+
+        lucide.createIcons();
+        localStorage.setItem("lang", lang);
+      }
+
+      // Dropdown language
+      document.addEventListener("DOMContentLoaded", () => {
+        const langSwitcher = document.getElementById("language-switcher");
+        const langButton = document.getElementById("lang-button");
+        const langMenu = document.getElementById("lang-menu");
+
+        langButton?.addEventListener("click", (e) => {
+          e.stopPropagation();
+          langMenu.classList.toggle("hidden");
+        });
+
+        document.addEventListener("click", (e) => {
+          if (!langSwitcher?.contains(e.target)) langMenu.classList.add("hidden");
+        });
+
+        document.querySelectorAll(".lang-option").forEach((opt) => {
+          opt.addEventListener("click", (e) => {
+            e.preventDefault();
+            setLanguage(opt.getAttribute("data-lang"));
+            langMenu.classList.add("hidden");
+          });
+        });
+
+        setLanguage(localStorage.getItem("lang") || "id");
+      });
+    </script>
+  </body>
+</html>
